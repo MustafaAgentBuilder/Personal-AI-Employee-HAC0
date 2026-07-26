@@ -27,7 +27,18 @@ full Bronze chain is: drop in `Inbox/` → **watcher** → `Needs_Action/` → t
 plan → `Done/`. The gate wording stands unchanged; the demo simply runs the watcher
 before triage (as `specs/gates/wave-1.md` steps 2–4 already do).
 
-## Wave 2+ skills (reserved names — plan before building)
+## Wave 2 skills (ratified — S1 builds; they FILL Pending_Approval/)
 
-`draft-email-reply`, `request-approval`, `generate-invoice`, `ceo-briefing`,
-`social-post-draft`, `accounting-entry`. Each gets a row here when its plan lands.
+| Skill | Trigger | Reads | Writes |
+|---|---|---|---|
+| draft-email-reply | chained by triage/plan for an actionable email, or by name | the `EMAIL_*` item in `In_Progress/local/`, `Company_Handbook.md` (voice + signature) | a reply draft as a plan note; hands the text to request-approval — never sends |
+| request-approval | when a plan step is marked `(REQUIRES APPROVAL)` | the plan + the drafted text + Handbook thresholds | one `Pending_Approval/<ACTION>_<slug>_<date>.md` (schema C: `action`, `to`, `subject`, `expires`, `plan_ref`) with a full human-readable preview |
+
+Rule: `request-approval` is the ONLY skill that writes into `Pending_Approval/`, and
+it writes there and **stops** — it never moves a file into `Approved/` (that folder
+is human-write-only, `vault-folders.md`). The executor (S4) does the rest once you
+drag the file.
+
+## Wave 3+ skills (reserved names — plan before building)
+
+`generate-invoice`, `ceo-briefing`, `social-post-draft`, `accounting-entry`.
