@@ -34,6 +34,11 @@ node_modules/
 cloud/odoo/data/
 cloud/odoo/*.dump
 
+# ── PRIVACY: real email content stays LOCAL, never in the public repo ──
+# Watcher-ingested mail items (senders/subjects/snippets of real mail).
+# TEST_EMAIL_* fixtures are fake and remain committable.
+AI_Employee_Vault/**/EMAIL_*.md
+
 # ── Obsidian per-machine UI state (vault config IS committed) ───
 AI_Employee_Vault/.obsidian/workspace.json
 AI_Employee_Vault/.obsidian/workspace-mobile.json
