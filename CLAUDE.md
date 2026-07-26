@@ -1,4 +1,4 @@
-# AI Employee Factory — Constitution v1.4.0
+# AI Employee Factory — Constitution v1.5.0
 
 Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
 Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
@@ -96,9 +96,16 @@ contacts, bulk sends, and every social post until the user loosens
       `specs/contracts/skills-io.md`.
 - [x] **Wave 1 — S2 Sentinel**: `watchers/` UV project — schema/base/inbox/finance/
       gmail watchers + `run_watchers.py`, tests green on Python 3.14.
-- [ ] **Wave 2 (Silver) — NEXT**: S3 Hands (`mcp/email`, socials) + S4 Engine
+- [x] **🏅 BRONZE GATE PASSED** 2026-07-26 (`specs/gates/wave-1.md` holds the
+      evidence). Review found and fixed a fail-open HITL defect and three reproduced
+      data-loss bugs first; the gate then ran clean on hostile inputs (same-stem file
+      collision, a pipe inside a bank memo). 46 tests green.
+- [ ] **Wave 2 (Silver) — OPEN**: S3 Hands (`mcp/email`, then socials) + S4 Engine
       (orchestrator, approval-executor, Ralph Wiggum Stop hook, Task Scheduler).
-      Detailed plans to be written by S0 before those tabs launch.
+      Contracts ready: `specs/contracts/mcp-tools.md`, gate: `specs/gates/wave-2.md`.
+      S0 writes the detailed S3/S4 plans before those tabs launch.
+      Carry-over into Wave 2: `specs/requests/REQ_S2_wave2_carryover.md` (Gmail
+      pagination D9, self-activation D11, settle-check D12, TZ filenames D13).
 
 ## Operating the Factory (guide for Mustafa)
 
@@ -120,6 +127,7 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5.0 | 2026-07-26 | **Bronze gate PASSED** — Wave 1 CLOSED, Wave 2 (Silver) OPEN. Both zones fixed and re-verified (46 tests, ruff clean); gate evidence in `specs/gates/wave-1.md` |
 | 1.4.0 | 2026-07-26 | Wave 1 review rulings: `python-dotenv` approved (`.env` was inert — read by nothing); approved-dependency list made explicit; vault durability rules (atomic replace, at-most-once accounting, content-identity dedupe, markdown escaping); filename rule pinned to `<TYPE>` + uniqueness; `Accounting/` write ownership; TZ governs user-facing dates |
 | 1.3.0 | 2026-07-26 | Wave 1 (Bronze) delivered by S1+S2 and reviewed. Toolchain law: uv-cached-interpreter trap + verification step (from `REQ_S2_uv_python_pin`). `specs/contracts/skills-io.md` ratified (from `REQ_S1_skills-io-contract`), including the Inbox→Needs_Action layer ruling |
 | 1.2.0 | 2026-07-26 | Toolchain law: use the machine's installed Python 3.14, never download an interpreter (Mustafa's call). All credentials obtained (Gmail, FB Page "AI.Mustafa", IG) |

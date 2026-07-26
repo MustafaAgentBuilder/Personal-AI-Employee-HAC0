@@ -7,8 +7,8 @@ perceive the world (file drops, bank CSVs, Gmail), Claude reasons over a local
 Obsidian vault through Agent Skills, and thin MCP servers act — but anything
 sensitive stops and waits for a human to drag an approval file into `/Approved`.
 
-**Status:** Wave 1 (Bronze) delivered — perception + reasoning layers live.
-**Tier declaration:** _staged build toward Platinum; declared at submission._
+**Status:** 🏅 **Bronze tier passed** (2026-07-26) — perception + reasoning verified end to end. Wave 2 (Silver) in progress.
+**Tier declaration:** Bronze secured; staged build continuing toward Platinum — final tier declared at submission.
 
 ## Architecture
 

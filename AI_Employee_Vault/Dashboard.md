@@ -1,7 +1,7 @@
 ---
 type: dashboard
 single_writer: local_reasoning_loop
-last_updated: 2026-07-26T15:57:10Z
+last_updated: 2026-07-26T16:01:40Z
 ---
 
 # 🧑‍💼 AI Employee — Dashboard
@@ -14,14 +14,19 @@ last_updated: 2026-07-26T15:57:10Z
 
 | | |
 |---|---|
-| Employee status | 🟡 Under construction (Wave 1 skills live — Bronze gate not yet run) |
-| Watchers online | manual runs (Wave 1) |
+| Employee status | 🟢 **Bronze operational** — perception + reasoning verified end to end |
+| Watchers online | 3 (Inbox, Finance, Gmail-dormant) · manual runs until Wave 2 |
 | Pending approvals | 0 → `Pending_Approval/` |
-| Items needing action | 0 → `Needs_Action/` (queue clear; 3 items in flight) |
-| Last briefing | — |
+| Items needing action | 0 → `Needs_Action/` (queue clear; 5 items in flight) |
+| Last briefing | — (Gold tier) |
 
 ## Recent Activity
 
+- [2026-07-26] **Bronze gate passed.** 3 drops → 3 action items → triaged → planned,
+  queue cleared. Same-stem files (`Q4_proposal.pdf`/`.docx`) both survived; a bank
+  memo containing a pipe left the ledger table intact; re-runs created nothing.
+- [2026-07-26] July closed at **$1,650 revenue vs a $1,000 target (165%)** — first
+  month over goal, on the ACME retainer.
 - [2026-07-26] Triage cycle on live watcher output: contract draft escalated to
   Mustafa as a legal matter (Handbook hard rule), July bank import claimed for
   categorising, duplicate CSV report closed as a no-op.
@@ -48,6 +53,7 @@ last_updated: 2026-07-26T15:57:10Z
 
 ## Quick Stats (this month)
 
-- Revenue logged: $450.00 → `Accounting/Current_Month.md`
-- Expenses: $908.99 (3 transactions imported; 2 flagged over the $100 threshold)
-- Emails handled: 0 · Posts published: 0 · Tasks completed: 2
+- Revenue logged: **$1,650.00** → `Accounting/Current_Month.md` (165% of the $1,000 target)
+- Expenses: $923.49 (5 transactions imported; 3 flagged over the $100 threshold)
+- Recurring run-rate: ~$25/month (Spotify + domain) against a $50 ceiling
+- Emails handled: 0 · Posts published: 0 · Tasks completed: 4
