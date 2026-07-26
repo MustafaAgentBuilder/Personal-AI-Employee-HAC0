@@ -3,6 +3,34 @@
 **Status:** Drafted by S0, 2026-07-26. S3 reviews and files an AMEND request if any
 signature is wrong; S4's `approval_executor.py` codes against THIS file.
 
+## Execution interface — how the executor reaches a tool (S0 ruling, Wave 2)
+
+Every MCP package ships **two front doors over one implementation**:
+
+```
+mcp/<name>/src/<name>_mcp/
+    actions.py   ← the ONLY place the real work lives (DRY_RUN, rate limit, audit)
+    server.py    ← MCP server (FastMCP) — the door CLAUDE uses, for drafting/listing
+    cli.py       ← `python -m <name>_mcp.cli execute --approval-file <path>`
+                   the door the ORCHESTRATOR uses, for executing an approved warrant
+```
+
+**Why a CLI and not MCP for execution:** the approval file *is* the warrant, and the
+human already approved exactly what it says. Replaying it through an LLM would put a
+reasoning step between "human approved X" and "X happens" — the one place in this
+system where a model must not improvise. The executor parses schema C and calls the
+function. No model in the execution path.
+
+CLI contract (identical for every MCP package):
+- `execute --approval-file <path>` → exit 0 on success, non-zero on failure; prints
+  one JSON object to stdout (the same dict the MCP tool returns).
+- It re-validates the warrant itself (expiry, required fields, action type) and
+  refuses rather than trusting the caller.
+
+**Shared vault I/O:** `mcp/_shared/` holds `vaultio` — repo-root resolution, atomic
+writes, audit-log append, and rate-limit counting — so email/facebook/odoo and the
+orchestrator all write the vault identically. S3 owns it; S4 depends on it by path.
+
 ## Universal rules (every server, no exceptions)
 
 1. **DRY_RUN**: every tool reads `DRY_RUN` (default `true`). When true it validates
