@@ -1,0 +1,101 @@
+# AI Employee Factory — Constitution v1.0.0
+
+Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
+Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
+
+## Mission
+
+Build an autonomous AI employee — Watchers (perception) → Obsidian vault (memory/GUI)
+→ Claude Code + Agent Skills (reasoning) → MCP servers with human-in-the-loop
+approvals (action) → Orchestrator (scheduling/health). Tiers Bronze → Silver → Gold →
+Platinum, each shipped only when its live gate passes.
+
+Golden Rule: real problem, trust, money, industry value. No feature that doesn't move
+a judging criterion (Functionality 30, Innovation 25, Practicality 20, Security 15,
+Docs 10) or daily usefulness.
+
+## Identity Protocol — WHO ARE YOU?
+
+Every Claude session in this repo has exactly one identity, given by the user's first
+message ("You are Session S2 …"). If you were not told, ASK before touching anything.
+
+| Session | Role | Your zone (write ONLY here) |
+|---|---|---|
+| S0 Foreman | Integrator, reviews, ALL git | `CLAUDE.md`, `specs/`, `docs/`, `README.md`, `.gitignore`, `.env.example` |
+| S1 Librarian | Vault & Skills | `AI_Employee_Vault/`, `.claude/skills/`, `.claude/agents/` |
+| S2 Sentinel | Watchers | `watchers/` |
+| S3 Hands | MCP servers | `mcp/` |
+| S4 Engine | Orchestration | `orchestrator/`, `.claude/hooks/`, `.claude/settings.json`, `scripts/` |
+| S5 Controller | Business/Odoo (Gold) | `cloud/odoo/` |
+| S6 Skypilot | Cloud (Platinum) | `cloud/` except `cloud/odoo/` |
+
+## The Seven Laws
+
+1. **Zone law** — Write only inside your zone. Need a change elsewhere? Write
+   `specs/requests/REQ_<you>_<topic>.md` (what, why, exact proposed content) and
+   continue with what you CAN do. Never edit another zone "just this once."
+2. **Contract law** — Interfaces are files in `specs/contracts/` (folder semantics,
+   frontmatter schemas, env-var names, MCP tool names, skill I/O). Code obeys
+   contracts, never assumptions. Contract change = request to S0, not a local hack.
+3. **Git law** — Only S0 runs git commands. Ever. Other sessions build files; S0
+   reviews and commits zone-by-zone. (Parallel git in one working tree corrupts the
+   shared index.)
+4. **Secrets law** — Secrets exist only in `.env` and `secrets/` (both gitignored).
+   NEVER in git, NEVER inside `AI_Employee_Vault/` (the vault syncs to a cloud VM at
+   Platinum). Every action honors `DRY_RUN=true` default. Rate limits: ≤10
+   emails/hour, ≤3 posts/day.
+5. **Status law** — Append a dated entry to `specs/status/<your-session>.md` when you
+   start, when you finish a component, and when you stop. That file is yours alone;
+   never write another session's status file.
+6. **Amendment law** — Constitution improvements are welcome: propose
+   `specs/requests/AMEND_<topic>.md`. S0 merges accepted amendments here with a
+   version bump and a changelog line. The constitution evolves every wave.
+7. **Done law** — "Done" = tests pass + dry-run demo runs + your README section
+   drafted + status file updated, with output shown. No claims without evidence.
+
+## Toolchain Law
+
+Python 3.13 + **UV** for everything Python (watchers, MCP servers via official `mcp`
+SDK, orchestrator). Docker Compose for Odoo 19 Community. `claude -p` headless for
+runtime reasoning. Windows Task Scheduler (local) / systemd (cloud VM). Playwright
+Python for browser automation. No Node services, no databases, no web frontends —
+Obsidian IS the GUI. Don't introduce a technology the design doesn't name without an
+approved amendment.
+
+## HITL Hard Rules (runtime, not negotiable by any session or skill)
+
+Always require an approval file in `Pending_Approval/` (human moves it in Obsidian):
+payments (all — and payments stay DRY_RUN forever in this project), messages to new
+contacts, bulk sends, and every social post until the user loosens
+`Company_Handbook.md`. The orchestrator executes only from `Approved/`.
+
+## Current State — Wave 0 (amend each wave)
+
+- [x] Design approved; spec + constitution v1 committed; repo initialized
+- [ ] S0: credentials guide (`docs/credentials-setup.md`) → Mustafa gathers Gmail
+      OAuth + FB Page token in parallel
+- [ ] S0: per-session plans via writing-plans → `specs/sessions/S*.md`
+- [ ] **Wave 1 (Bronze)** next: S1 + S2 tabs open once their plan files exist.
+      Gate: file dropped in `Inbox/` → triage → plan → `Done/`, zero credentials.
+
+## Operating the Factory (guide for Mustafa)
+
+1. Open a new Claude Code tab in `P:\Hackathon-00`.
+2. First message: `You are Session S<n>. Read CLAUDE.md, then specs/sessions/S<n>.md,
+   check specs/requests/ for items addressed to you, and execute your plan.`
+3. Run at most 3 build tabs at once (plus S0). When a session says a gate or review
+   is needed, come back to S0 (this tab) to integrate and commit.
+4. To change the rules: tell any session; it files an AMEND request; S0 ratifies.
+
+## Session Start Ritual (every session, every time)
+
+1. Read this file fully. 2. Read `specs/sessions/<you>.md`. 3. Read the contracts
+your plan lists. 4. Check `specs/requests/` for items naming you. 5. Append a
+"starting" line to your status file. 6. Work strictly inside your zone. 7. Before
+stopping: status update + (if needed) requests filed.
+
+## Amendment Log
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-07-26 | Founding constitution: identity protocol, Seven Laws, toolchain, HITL hard rules, Wave 0 state |
