@@ -1,4 +1,4 @@
-# AI Employee Factory — Constitution v1.3.0
+# AI Employee Factory — Constitution v1.4.0
 
 Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
 Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
@@ -58,6 +58,10 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 **Python 3.14 (this machine's installed version — never download another
 interpreter; it satisfies the hackathon's "3.13 or higher")** + **UV** for
 everything Python (watchers, MCP servers via official `mcp` SDK, orchestrator).
+**Approved Python dependencies** (anything else needs an AMEND):
+`google-api-python-client`, `google-auth-oauthlib`, `python-dotenv`, `mcp` (Wave 2),
+`playwright` (Wave 2+), dev: `pytest`, `ruff`. Every entry point must
+`load_dotenv(repo_root/".env")` — see `specs/contracts/env-vars.md`.
 Docker Compose for Odoo 19 Community. `claude -p` headless for runtime reasoning.
 Windows Task Scheduler (local) / systemd (cloud VM). Playwright Python for browser
 automation. No Node services, no databases, no web frontends — Obsidian IS the GUI.
@@ -116,6 +120,7 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4.0 | 2026-07-26 | Wave 1 review rulings: `python-dotenv` approved (`.env` was inert — read by nothing); approved-dependency list made explicit; vault durability rules (atomic replace, at-most-once accounting, content-identity dedupe, markdown escaping); filename rule pinned to `<TYPE>` + uniqueness; `Accounting/` write ownership; TZ governs user-facing dates |
 | 1.3.0 | 2026-07-26 | Wave 1 (Bronze) delivered by S1+S2 and reviewed. Toolchain law: uv-cached-interpreter trap + verification step (from `REQ_S2_uv_python_pin`). `specs/contracts/skills-io.md` ratified (from `REQ_S1_skills-io-contract`), including the Inbox→Needs_Action layer ruling |
 | 1.2.0 | 2026-07-26 | Toolchain law: use the machine's installed Python 3.14, never download an interpreter (Mustafa's call). All credentials obtained (Gmail, FB Page "AI.Mustafa", IG) |
 | 1.1.0 | 2026-07-26 | Vault skeleton bootstrapped by S0 (one-time scaffolding exception to Zone law; S1 owns `AI_Employee_Vault/` from Wave 1). Wave 0 state updated; GitHub remote recorded |

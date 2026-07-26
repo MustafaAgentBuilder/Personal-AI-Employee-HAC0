@@ -1,0 +1,32 @@
+---
+name: triage-inbox
+description: Use when asked to triage, process, or check the inbox or Needs_Action folder — classifies each pending vault action item, sets priority, routes it onward, and keeps the audit trail
+---
+
+# Triage Inbox
+
+Work through every `.md` file in `AI_Employee_Vault/Needs_Action/` whose
+frontmatter has `status: pending`, in filename order. Skip files under any
+`In_Progress/<agent>/` — they belong to another agent (claim-by-move rule).
+
+Per item:
+1. Read frontmatter + body (schema A — specs/contracts/vault-folders.md).
+2. Read `AI_Employee_Vault/Company_Handbook.md` (voice, thresholds, hard rules).
+3. Classify, then act:
+   - **trivial** (pure FYI, nothing to do): set `status: done`, move the file to
+     `Done/`, write an audit-log entry (action_type: "triage_done").
+   - **actionable** (someone expects something): set `priority` — high = money,
+     deadlines < 48h, direct client requests; normal = routine work; low =
+     newsletters, FYI-plus. Set `status: in_progress`, MOVE the file to
+     `In_Progress/local/`, then run the plan-task skill for it.
+   - **sensitive** (Handbook hard-rule zone — emotional, legal, medical,
+     financial edge cases): do NOT plan actions. Set `priority: high`, move to
+     `In_Progress/local/`, create a plan whose only step is "Mustafa handles this
+     personally (REQUIRES APPROVAL)".
+4. After ALL items: run update-dashboard.
+
+Hard limits: never send/post/pay anything (no such tools exist in this skill);
+never delete files — Done/ is the only terminal move; never edit
+Company_Handbook.md or Business_Goals.md; if anything is malformed (missing
+frontmatter), move it to Needs_Action/ with a `MALFORMED_` filename prefix, add
+frontmatter `status: pending`, `priority: high`, and note the problem in the body.

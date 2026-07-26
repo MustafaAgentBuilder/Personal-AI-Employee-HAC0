@@ -86,6 +86,26 @@ folder — watchers own that)".
 
 ---
 
+## S2 Sentinel — findings to fix
+
+Everything S2 claimed was true — 18 tests green on 3.14.0, ruff clean, schema A
+exact, env names exact, secrets clean, and both self-reported fixes independently
+verified (the reviewer replayed a CSV import against a copy of the *real* ledger).
+The reviewer then reproduced **three data-loss bugs** the tests could not see. Full
+fix packet: `specs/requests/REQ_S0_to_S2_wave1_fixes.md`.
+
+| # | Severity | Defect | Reproduced consequence |
+|---|---|---|---|
+| D1 | 🔴 | Ledger written before the seen-mark | A file lock or kill mid-cycle adds a duplicate ledger row **every 30 s forever**, error swallowed by `run()` |
+| D2 | 🔴 | Action-item filename built from `f.stem` | `report.pdf` + `report.docx` → one file; the second is destroyed and never re-reported |
+| D3 | 🔴 | Seen-store keyed on filename | `statement (1).csv` duplicates every row; next month's `statement.csv` is **silently ignored forever** |
+| D5 | 🟠 | Raw CSV text into a markdown table | Pipes shift columns; embedded newlines terminate the table permanently |
+| D6 | 🟠 | Non-atomic state write + init outside `try` | Torn JSON → scheduled task dies at startup and never self-heals |
+| D7 | 🟠 | Blank env var resolves to repo root | Gmail watcher "enables" on a directory and throws every cycle |
+| D10 | 🟠 | `.env` read by nothing | Every value in Mustafa's filled-in `.env` is inert; code silently uses defaults |
+| D8 | 🟡 | Table anchor = last pipe line in file | A second table added later swallows all future transaction rows |
+| D9–D13 | 🟡 | Gmail backlog >10 never ingested; constructor snapshots; mid-copy sizes; TZ unused | Deferred to Wave 2 |
+
 ## S2 Sentinel — S0 rulings on items raised
 
 - **Extra frontmatter fields** (`original_name`, `csv_file`, `gmail_id`): **allowed**

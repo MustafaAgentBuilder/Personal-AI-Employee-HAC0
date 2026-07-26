@@ -30,10 +30,51 @@ Approved|Rejected] → Done`. Files MOVE (never copy) between stages.
 - `Company_Handbook.md`, `Business_Goals.md` — written only by the human (Claude may
   PROPOSE edits via a Pending_Approval file).
 - `Logs/*.json` — append-only via the audit-log path; never rewritten.
+- `Accounting/Current_Month.md` — **machine-appended, human-annotated** (S0 ruling,
+  2026-07-26 — review D4). Only the finance watcher adds transaction rows, and it
+  may only INSERT rows inside the table; it must never rewrite or reorder existing
+  rows, because the human owns the `Category` column and may be editing in Obsidian
+  during a poll.
+
+## Durability rules for vault writes (S0 ruling, 2026-07-26 — review D1/D4/D6)
+
+1. **Atomic file replacement.** Any full-file rewrite (ledger, state stores) writes
+   to `<name>.tmp` in the same directory, flushes, then `os.replace()`s it into
+   place. A crash must never leave a truncated vault file or a torn JSON state file.
+2. **Accounting is at-most-once, never at-least-once.** For money records, silently
+   losing an import (visible, fixable) beats silently duplicating rows (invisible,
+   corrupting). A watcher mutating the ledger MUST record the source as seen
+   **before** appending rows ("claim, then apply"). A crash then leaves the import
+   claimed-but-unapplied, which the watcher logs as a high-priority `Needs_Action`
+   item for the human — instead of re-appending the same rows every 30 seconds.
+3. **Identity, not filename.** Dedupe keys must identify *content*, not a name:
+   banks reuse `statement.csv` every month (permanent blindness) and browsers
+   produce `statement (1).csv` for the same data (duplicate import). Key on a hash
+   of the file's bytes, and additionally dedupe ledger rows on
+   `(date, description, amount)` so a re-import cannot double a transaction.
+4. **Escape everything entering a markdown table.** `|` → `\|`, newlines → spaces.
+   Raw bank memos containing pipes shift every column; embedded newlines terminate
+   the table permanently.
+5. **Anchor on structure, not on "the last matching line".** Insert ledger rows
+   relative to the table's header/separator row, so a second table added later
+   (e.g. a monthly summary) does not swallow transaction rows.
 
 ## Schema A — Action item (Needs_Action/*.md)
 
-Filename: `<SOURCE>_<id-or-slug>_<YYYY-MM-DD>.md` (e.g. `EMAIL_18c2a_2026-07-26.md`)
+Filename: `<TYPE>_<slug>_<YYYY-MM-DD>.md` (e.g. `EMAIL_18c2a_2026-07-26.md`)
+
+**Filename rule pinned (S0 ruling, 2026-07-26 — review nit 12):** `<TYPE>` is the
+uppercased schema-A `type` value (`EMAIL`, `FILE_DROP`, `FINANCE`, `WHATSAPP`,
+`MANUAL`) — *not* the `source`. `<slug>` is a filesystem-safe identifier for the
+underlying thing. `<YYYY-MM-DD>` is the date **in the configured `TZ`**
+(`Asia/Karachi`), not UTC — `received:` stays UTC ISO-8601.
+
+**Uniqueness is mandatory (review D2):** a producer MUST NOT overwrite an existing
+action item. `report.pdf` and `report.docx` dropped the same day both produce slug
+`report` — the second silently destroyed the first. Include enough identity in the
+slug to disambiguate (e.g. keep the extension: `report_pdf`, `report_docx`), and if
+a collision still occurs, suffix `_2`, `_3`, … Never `write_text()` onto a path that
+already exists.
 
 ```yaml
 ---
