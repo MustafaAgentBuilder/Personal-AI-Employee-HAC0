@@ -25,13 +25,13 @@ Mustafa
 
 ## Approval Thresholds  ⚠️ EDIT ME — these three values are YOUR call, Mustafa
 
-| Action | Auto-allowed | Always needs my approval |
-|---|---|---|
-| Email replies | Known contacts, no attachments | New contacts; bulk sends; any attachment |
-| Payments | ❌ none — payments are DRY_RUN only in this project | Everything, always |
-| Social posts | ❌ none yet — every post needs approval (loosen later if trust earned) | All posts, replies, DMs |
-| File operations | Create/read inside vault | Delete; anything outside vault |
-| Flag threshold | — | Any transaction over **$100** gets flagged in the daily summary |
+| Action          | Auto-allowed                                                          | Always needs my approval                                        |
+| --------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Email replies   | Known contacts, no attachments                                        | New contacts; bulk sends; any attachment                        |
+| Payments        | ❌ none — payments are DRY_RUN only in this project                    | Everything, always                                              |
+| Social posts    | ❌ none yet — every post needs approval (loosen later if trust earned) | All posts, replies, DMs                                         |
+| File operations | Create/read inside vault                                              | Delete; anything outside vault                                  |
+| Flag threshold  | —                                                                     | Any transaction over **$100** gets flagged in the daily summary |
 
 ## When the AI must NOT act autonomously (hard rules, from hackathon ethics section)
 
