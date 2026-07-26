@@ -59,8 +59,10 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 interpreter; it satisfies the hackathon's "3.13 or higher")** + **UV** for
 everything Python (watchers, MCP servers via official `mcp` SDK, orchestrator).
 **Approved Python dependencies** (anything else needs an AMEND):
-`google-api-python-client`, `google-auth-oauthlib`, `python-dotenv`, `mcp` (Wave 2),
-`playwright` (Wave 2+), dev: `pytest`, `ruff`. Every entry point must
+`google-api-python-client`, `google-auth-oauthlib`, `python-dotenv`, `tzdata`
+(IANA tz database wheel — Windows ships none; ratified from
+`AMEND_tzdata_dependency`), `mcp` (Wave 2), `playwright` (Wave 2+), dev: `pytest`,
+`ruff`. Every entry point must
 `load_dotenv(repo_root/".env")` — see `specs/contracts/env-vars.md`.
 Docker Compose for Odoo 19 Community. `claude -p` headless for runtime reasoning.
 Windows Task Scheduler (local) / systemd (cloud VM). Playwright Python for browser
@@ -127,6 +129,7 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6.0 | 2026-07-26 | Wave 2 builds landed (124 tests). **S4 found and closed a HITL self-approval hole** (`Approved/` is human-write-only, guard hook + contract rule). Exit-code taxonomy ratified (0/2/1). Rate limits count only non-dry-run successes. `tzdata` approved. Orchestrator env vars added. `.mcp.json` registered (email server; DRY_RUN true) |
 | 1.5.0 | 2026-07-26 | **Bronze gate PASSED** — Wave 1 CLOSED, Wave 2 (Silver) OPEN. Both zones fixed and re-verified (46 tests, ruff clean); gate evidence in `specs/gates/wave-1.md` |
 | 1.4.0 | 2026-07-26 | Wave 1 review rulings: `python-dotenv` approved (`.env` was inert — read by nothing); approved-dependency list made explicit; vault durability rules (atomic replace, at-most-once accounting, content-identity dedupe, markdown escaping); filename rule pinned to `<TYPE>` + uniqueness; `Accounting/` write ownership; TZ governs user-facing dates |
 | 1.3.0 | 2026-07-26 | Wave 1 (Bronze) delivered by S1+S2 and reviewed. Toolchain law: uv-cached-interpreter trap + verification step (from `REQ_S2_uv_python_pin`). `specs/contracts/skills-io.md` ratified (from `REQ_S1_skills-io-contract`), including the Inbox→Needs_Action layer ruling |

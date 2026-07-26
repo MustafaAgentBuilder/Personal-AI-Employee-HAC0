@@ -1,9 +1,13 @@
 from pathlib import Path
 
 from .base import BaseWatcher
-from .schema import action_filename
+from .schema import action_filename, file_digest
 
-IGNORED_SUFFIXES = {".md", ".csv"}  # .md = human notes; .csv = finance_watcher's
+# .md = human notes; .csv = finance_watcher's. Partial-download suffixes are
+# skipped so a Chrome download produces one item on completion, not two.
+IGNORED_SUFFIXES = {".md", ".csv", ".crdownload", ".part", ".tmp", ".partial"}
+IGNORED_NAMES = {".gitkeep", "thumbs.db", "desktop.ini", ".ds_store"}
+IGNORED_PREFIXES = ("~$",)          # Office lock files
 
 
 class InboxWatcher(BaseWatcher):
@@ -21,12 +25,24 @@ class InboxWatcher(BaseWatcher):
         # documents and used to collapse onto one filename, destroying the first.
         return action_filename("file_drop", filename)
 
+    @staticmethod
+    def _is_junk(f: Path) -> bool:
+        name = f.name.lower()      # lower(): BANK.CSV must behave the same on Linux
+        return (name in IGNORED_NAMES
+                or name.startswith(IGNORED_PREFIXES)
+                or f.suffix.lower() in IGNORED_SUFFIXES)
+
     def check_once(self) -> list[Path]:
         created: list[Path] = []
         for f in sorted(self.inbox.iterdir()):
-            if not f.is_file() or f.suffix.lower() in IGNORED_SUFFIXES:
+            if not f.is_file() or self._is_junk(f) or not self.settled(f):
                 continue
-            if f.name == ".gitkeep" or self.seen.is_seen(f.name):
+            try:
+                key = file_digest(f)     # identity, not filename — and only
+            except OSError as exc:       # after settling, or it hashes a fragment
+                self.log.warning("cannot read %s yet (%s)", f.name, exc)
+                continue
+            if self.seen.is_seen(key):
                 continue
             body = (
                 f"## New file dropped\n\n"
@@ -38,6 +54,6 @@ class InboxWatcher(BaseWatcher):
             )
             out = self.write_item(item_type="file_drop", slug=f.name, body=body,
                                   extra={"original_name": f.name})
-            self.seen.mark(f.name)
+            self.seen.mark(key)
             created.append(out)
         return created

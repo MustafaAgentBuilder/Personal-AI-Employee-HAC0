@@ -1,0 +1,44 @@
+{
+  "$comment": "S4 Engine zone. Hooks + the permission boundary for the headless employee (claude -p). See specs/status/S4.md for the security justification S0 reviews.",
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/ralph_stop.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_approved.py\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(AI_Employee_Vault/**)",
+      "Write(AI_Employee_Vault/**)",
+      "Edit(AI_Employee_Vault/**)",
+      "Glob",
+      "Grep",
+      "Skill"
+    ],
+    "deny": [
+      "Read(secrets/**)",
+      "Read(.env)",
+      "Write(AI_Employee_Vault/Approved/**)",
+      "Edit(AI_Employee_Vault/Approved/**)",
+      "Write(AI_Employee_Vault/Logs/**)"
+    ]
+  }
+}

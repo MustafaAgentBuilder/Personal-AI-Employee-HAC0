@@ -1,0 +1,29 @@
+[project]
+name = "email-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Mustafaadeel1", email = "mustafaadeel989@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "google-api-python-client>=2.198.0",
+    "google-auth-oauthlib>=1.4.0",
+    "mcp>=1.28.1",
+    "python-dotenv>=1.2.2",
+    "vaultio",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+vaultio = { path = "../_shared", editable = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.0",
+]

@@ -1,0 +1,22 @@
+[project]
+name = "vaultio"
+version = "0.1.0"
+description = "Shared vault I/O for every MCP package and the orchestrator"
+readme = "README.md"
+authors = [
+    { name = "Mustafaadeel1", email = "mustafaadeel989@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "python-dotenv>=1.2.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.0",
+]

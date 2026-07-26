@@ -34,9 +34,17 @@ class FinanceWatcher(BaseWatcher):
             else float(env_str("FLAG_THRESHOLD_USD", "100"))
         )
 
+    def _csv_files(self) -> list[Path]:
+        # Not glob("*.csv"): that is case-insensitive on Windows but not on the
+        # Platinum Linux VM, where BANK.CSV would silently never be seen.
+        return sorted(f for f in self.inbox.iterdir()
+                      if f.is_file() and f.suffix.lower() == ".csv")
+
     def check_once(self) -> list[Path]:
         created: list[Path] = []
-        for f in sorted(self.inbox.glob("*.csv")):
+        for f in self._csv_files():
+            if not self.settled(f):       # hash a fragment, dedupe on nothing
+                continue
             try:
                 key = file_digest(f)      # identity, not filename (rule 3)
             except OSError as exc:
@@ -123,7 +131,12 @@ class FinanceWatcher(BaseWatcher):
         """Insert rows into the transactions table. Existing lines are copied
         through untouched — the human owns the Category column and may be
         editing in Obsidian during this poll."""
-        lines = self.ledger.read_text(encoding="utf-8").splitlines()
+        # newline="": keep the terminators as they are on disk instead of letting
+        # universal-newline translation hide them, so a CRLF ledger stays CRLF
+        # and an import doesn't rewrite every line in the file.
+        text = self.ledger.read_text(encoding="utf-8", newline="")
+        newline = "\r\n" if "\r\n" in text else "\n"
+        lines = text.splitlines()
         table = self._find_table(lines)
         if table is None:
             lines += ["", TABLE_HEADER, TABLE_SEPARATOR]
@@ -148,5 +161,5 @@ class FinanceWatcher(BaseWatcher):
 
         if new_lines:
             merged = lines[:insert_at + 1] + new_lines + lines[insert_at + 1:]
-            atomic_write(self.ledger, "\n".join(merged) + "\n")
+            atomic_write(self.ledger, newline.join(merged) + newline)
         return added, skipped, flagged

@@ -30,6 +30,13 @@ class SeenStore:
         self.corrupt_backup: Path | None = None
         self.log = logging.getLogger("SeenStore")
         self._seen: set[str] = self._load() if self.path.exists() else set()
+        self._mtime = self._disk_mtime()
+
+    def _disk_mtime(self) -> int | None:
+        try:
+            return self.path.stat().st_mtime_ns
+        except OSError:
+            return None
 
     def _load(self) -> set[str]:
         try:
@@ -59,18 +66,47 @@ class SeenStore:
         return key in self._seen
 
     def mark(self, key: str) -> None:
+        if self._disk_mtime() != self._mtime:
+            # Someone changed the file under us — most often a human deleting it
+            # to force reprocessing. Writing our in-memory set would silently
+            # undo that, so adopt what is on disk now.
+            self._seen = self._load() if self.path.exists() else set()
         self._seen.add(key)
         atomic_write(self.path, json.dumps(sorted(self._seen)))
+        self._mtime = self._disk_mtime()
 
 
 class BaseWatcher(ABC):
     SOURCE = "user"          # schema-A `source` value; subclasses override
+    SETTLE_SECONDS = 3.0     # quiet period before a dropped file is trusted
 
     def __init__(self, vault: Path, state_dir: Path):
         self.vault = Path(vault)
         self.needs_action = self.vault / "Needs_Action"
         self.state_dir = Path(state_dir)
         self.log = logging.getLogger(self.__class__.__name__)
+        self._settle: dict[str, tuple[int, int]] = {}
+
+    def settled(self, path: Path) -> bool:
+        """True once a file has stopped changing. A 40 MB copy still in flight
+        reports a partial size — and hashing it yields the hash of a fragment.
+
+        Settled means either we saw identical (size, mtime) on a previous poll,
+        or nothing has touched it for SETTLE_SECONDS.
+        """
+        try:
+            stat = path.stat()
+        except OSError:
+            return False
+        now = (stat.st_size, stat.st_mtime_ns)
+        previous = self._settle.get(path.name)
+        self._settle[path.name] = now
+        if previous == now:
+            return True
+        # ponytail: wall-clock quiet period, so --once works on a file dropped
+        # a moment ago. A copy that stalls longer than this slips through;
+        # upgrade to a size-growth check if that ever bites.
+        return (time.time() - stat.st_mtime) >= self.SETTLE_SECONDS
 
     def write_item(self, *, item_type: str, slug: str, body: str,
                    priority: str = "normal",
@@ -89,7 +125,7 @@ class BaseWatcher(ABC):
         store = SeenStore(self.state_dir / name)
         if store.corrupt_backup:
             self.write_item(
-                item_type="manual", slug=f"corrupt_state_{name}", priority="high",
+                item_type="system", slug=f"corrupt_state_{name}", priority="high",
                 body=(f"## Watcher state file was damaged\n\n"
                       f"`{store.path}` could not be read and was quarantined to "
                       f"`{store.corrupt_backup.name}`. {self.__class__.__name__} "

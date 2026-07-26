@@ -15,6 +15,9 @@ playwright/.cache/
 # ── Watcher runtime state (seen-file dedupe stores) ─────────────
 watchers/state/
 
+# ── Orchestrator runtime state (Ralph loop state file) ──────────
+orchestrator/state/
+
 # ── Python ──────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]

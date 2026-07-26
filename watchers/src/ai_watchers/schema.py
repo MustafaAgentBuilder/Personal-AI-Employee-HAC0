@@ -2,11 +2,17 @@
 import hashlib
 import os
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone, tzinfo
 from itertools import count
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-VALID_TYPES = {"email", "whatsapp", "file_drop", "finance", "manual"}
+VALID_TYPES = {"email", "whatsapp", "file_drop", "finance", "manual", "system"}
+
+# Windows ships no tz database and `tzdata` is not an approved dependency.
+# Pakistan abolished DST in 2009, so a fixed +05:00 is exact — and on the
+# Platinum Linux VM the real ZoneInfo wins, staying correct if that ever changes.
+_TZ_FALLBACKS = {"Asia/Karachi": timezone(timedelta(hours=5))}
 
 
 def find_repo_root() -> Path:
@@ -80,6 +86,18 @@ def unique_path(directory: Path, filename: str) -> Path:
     raise AssertionError("unreachable")  # pragma: no cover
 
 
+def configured_tz() -> tzinfo:
+    """The TZ that governs user-facing dates (env-vars.md v2). Machine
+    timestamps stay UTC."""
+    name = env_str("TZ", "Asia/Karachi")
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        if name in _TZ_FALLBACKS:
+            return _TZ_FALLBACKS[name]
+        raise      # unknown zone on a machine with no tz db — don't guess
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -104,8 +122,11 @@ def needs_action_markdown(*, item_type: str, source: str, body: str,
 
 
 def action_filename(item_type: str, slug: str, when: datetime | None = None) -> str:
-    # ponytail: date is UTC, but the contract wants the configured TZ (D13).
-    # Deferred to Wave 2 with the rest of the TZ work, per S0's tiering.
     when = when or datetime.now(UTC)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=UTC)
+    # The date is LOCAL (contract): at 23:30 UTC it is already tomorrow in
+    # Asia/Karachi, and filing under the UTC date buries the item in yesterday.
+    local_date = when.astimezone(configured_tz()).date()
     safe = re.sub(r"[^A-Za-z0-9_-]", "_", slug)[:60]
-    return f"{item_type.upper()}_{safe}_{when.date().isoformat()}.md"
+    return f"{item_type.upper()}_{safe}_{local_date.isoformat()}.md"

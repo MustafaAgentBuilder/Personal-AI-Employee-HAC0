@@ -22,10 +22,21 @@ system where a model must not improvise. The executor parses schema C and calls 
 function. No model in the execution path.
 
 CLI contract (identical for every MCP package):
-- `execute --approval-file <path>` → exit 0 on success, non-zero on failure; prints
-  one JSON object to stdout (the same dict the MCP tool returns).
+- `execute --approval-file <path>` → prints one JSON object to stdout (the same dict
+  the MCP tool returns).
+- **Exit-code taxonomy (ratified by S0, 2026-07-26, from S3's proposal):**
+  `0` = executed successfully · `2` = **terminal refusal** (expired/invalid warrant,
+  wrong action type, rate limit) — the executor escalates to `Needs_Action/` and
+  never retries · `1` = **retryable transport failure** (network, 5xx) — the
+  executor may retry with backoff, except payments, which are never retried.
 - It re-validates the warrant itself (expiry, required fields, action type) and
   refuses rather than trusting the caller.
+
+**Rate-limit counting (S0 ruling, 2026-07-26):** only **non-dry-run successes**
+count toward `MAX_EMAILS_PER_HOUR` / `MAX_POSTS_PER_DAY`. Rationale: dry runs send
+nothing, and letting them consume quota means a testing session can starve the one
+real approved send at the gate — a refusal that *looks* like safety but is just
+noise. (S3: one-line filter in `vaultio.count_recent_actions` + test.)
 
 **Shared vault I/O:** `mcp/_shared/` holds `vaultio` — repo-root resolution, atomic
 writes, audit-log append, and rate-limit counting — so email/facebook/odoo and the

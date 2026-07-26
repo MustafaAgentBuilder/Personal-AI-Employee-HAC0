@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "email": {
+      "command": "uv",
+      "args": ["run", "--project", "mcp/email", "python", "-m", "email_mcp.server"]
+    }
+  }
+}

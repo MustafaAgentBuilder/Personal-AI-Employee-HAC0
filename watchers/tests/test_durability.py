@@ -258,7 +258,8 @@ def test_corrupt_state_raises_a_high_priority_item(tmp_path: Path):
 
     finance(vault, tmp_path)                   # construction emits the alert
 
-    alerts = list((vault / "Needs_Action").glob("MANUAL_*.md"))
+    # `system` per vault-folders.md (S0 ruling); was `manual` in Wave 1.
+    alerts = list((vault / "Needs_Action").glob("SYSTEM_*.md"))
     assert len(alerts) == 1
     assert "priority: high" in alerts[0].read_text(encoding="utf-8")
 

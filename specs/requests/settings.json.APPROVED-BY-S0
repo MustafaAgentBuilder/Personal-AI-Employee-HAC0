@@ -1,0 +1,47 @@
+{
+  "$comment": "S4 Engine zone. Hooks + the permission boundary for the headless employee (claude -p). Corrected per REQ_S4_hitl_self_approval_hole.md, ratified by S0 2026-07-26. Mustafa copies this over .claude/settings.json (the permission classifier rightly refuses to let any session edit its own permissions file).",
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/ralph_stop.py\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_approved.py\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(AI_Employee_Vault/**)",
+      "Write(AI_Employee_Vault/**)",
+      "Edit(AI_Employee_Vault/**)",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Bash(mv:*)",
+      "Bash(mkdir:*)",
+      "PowerShell(Move-Item:*)",
+      "PowerShell(New-Item:*)"
+    ],
+    "deny": [
+      "Read(secrets/**)",
+      "Read(.env)",
+      "Write(AI_Employee_Vault/Approved/**)",
+      "Edit(AI_Employee_Vault/Approved/**)"
+    ]
+  }
+}

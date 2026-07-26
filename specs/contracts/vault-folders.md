@@ -167,6 +167,17 @@ The executor performs ONLY what the frontmatter states — the file IS the warra
  "result":"success|failure","error":null}
 ```
 
+## `Approved/` is human-write-only (S0 ruling, 2026-07-26 — closes REQ_S4_hitl_self_approval_hole)
+
+No agent, skill, hook, or script may create, move, or copy a file into `Approved/`.
+**The move into that folder IS the approval signature** — it is the only thing the
+executor trusts, and it is worth exactly as much as the guarantee that a human
+performed it. Enforced in depth: permission deny rules on Write/Edit into
+`Approved/`, plus `.claude/hooks/guard_approved.py` (PreToolUse) blocking any shell
+command that names `Approved` as a path segment — because a shell `mv` is opaque to
+path-based permission globs. Same fail-open shape as Wave 1's marker defect: the
+gate *looks* present and is bypassable; this closes the bypass.
+
 ## Claim-by-move (runtime AND build-time principle)
 
 First agent to move an item from `Needs_Action/` into `In_Progress/<agent>/` owns
