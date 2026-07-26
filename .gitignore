@@ -7,9 +7,9 @@ secrets/
 *.pem
 *.key
 
-# Playwright / browser sessions (WhatsApp, LinkedIn)
+# Playwright / browser sessions (WhatsApp, LinkedIn) — live under secrets/,
+# which is already ignored; keep only tool caches here
 .auth/
-*session*/
 playwright/.cache/
 
 # ── Watcher runtime state (seen-file dedupe stores) ─────────────
