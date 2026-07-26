@@ -1,7 +1,7 @@
 ---
 created: 2026-07-26T14:42:56Z
 task_ref: TEST_EMAIL_fixture_2026-07-26.md
-status: complete
+status: superseded
 ---
 
 ## Objective
@@ -16,5 +16,5 @@ in time for their next-Friday deadline.
 - [ ] Draft the quote reply in `Plans/` as text: scope, rate, timeline, and the two
       scoping questions we need answered (invoice volume/month, current tool)
 - [ ] Send the reply to client@example.com with the Handbook signature block
-      (REQUIRES APPROVAL — new contact, per Company_Handbook approval thresholds)
+      (REQUIRES APPROVAL) — new contact, per Company_Handbook approval thresholds
 - [ ] Move this task to Done and log completion

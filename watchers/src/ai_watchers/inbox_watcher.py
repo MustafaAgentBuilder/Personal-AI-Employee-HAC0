@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from .base import BaseWatcher, SeenStore
-from .schema import action_filename, needs_action_markdown
+from .base import BaseWatcher
+from .schema import action_filename
 
 IGNORED_SUFFIXES = {".md", ".csv"}  # .md = human notes; .csv = finance_watcher's
 
@@ -9,10 +9,17 @@ IGNORED_SUFFIXES = {".md", ".csv"}  # .md = human notes; .csv = finance_watcher'
 class InboxWatcher(BaseWatcher):
     """Turns files dropped into <vault>/Inbox/ into Needs_Action items."""
 
+    SOURCE = "filesystem_watcher"
+
     def __init__(self, vault: Path, state_dir: Path):
         super().__init__(vault, state_dir)
         self.inbox = self.vault / "Inbox"
-        self.seen = SeenStore(self.state_dir / "inbox_seen.json")
+        self.seen = self.make_seen("inbox_seen.json")
+
+    def _item_name_for(self, filename: str) -> str:
+        # Slug keeps the extension: `report.pdf` and `report.docx` are different
+        # documents and used to collapse onto one filename, destroying the first.
+        return action_filename("file_drop", filename)
 
     def check_once(self) -> list[Path]:
         created: list[Path] = []
@@ -29,12 +36,8 @@ class InboxWatcher(BaseWatcher):
                 f"## Suggested Actions\n"
                 f"- [ ] Decide what this file is for and plan next steps\n"
             )
-            md = needs_action_markdown(
-                item_type="file_drop", source="filesystem_watcher",
-                body=body, extra={"original_name": f.name},
-            )
-            out = self.needs_action / action_filename("file_drop", f.stem)
-            out.write_text(md, encoding="utf-8")
+            out = self.write_item(item_type="file_drop", slug=f.name, body=body,
+                                  extra={"original_name": f.name})
             self.seen.mark(f.name)
             created.append(out)
         return created

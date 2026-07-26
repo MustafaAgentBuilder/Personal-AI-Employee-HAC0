@@ -1,6 +1,6 @@
 ---
 name: triage-inbox
-description: Use when asked to triage, process, or check the inbox or Needs_Action folder — classifies each pending vault action item, sets priority, routes it onward, and keeps the audit trail
+description: Use when asked to triage, process, or check the inbox — works the Needs_Action queue (not the raw Inbox/ folder — watchers own that), classifying each pending vault action item, setting priority, routing it onward, and keeping the audit trail
 ---
 
 # Triage Inbox
@@ -24,6 +24,13 @@ Per item:
      `In_Progress/local/`, create a plan whose only step is "Mustafa handles this
      personally (REQUIRES APPROVAL)".
 4. After ALL items: run update-dashboard.
+
+**One move = one audit line.** Every single file move and every frontmatter status
+change gets its own audit-log entry, written immediately after the move — never
+batch several moves under one line, and never move a file you have not logged. The
+log is the only record that the move happened; a missing line is an untraceable
+action. When a task ends, its `PLAN_*.md` travels with it into `Done/` (contract:
+vault-folders.md, Plan lifecycle) — that is a second move, so it gets a second line.
 
 Hard limits: never send/post/pay anything (no such tools exist in this skill);
 never delete files — Done/ is the only terminal move; never edit

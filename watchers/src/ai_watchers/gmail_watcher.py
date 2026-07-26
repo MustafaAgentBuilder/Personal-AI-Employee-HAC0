@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from .base import BaseWatcher, SeenStore
-from .schema import action_filename, needs_action_markdown, repo_relative
+from .base import BaseWatcher
+from .schema import repo_relative
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
 QUERY = "is:unread newer_than:2d"
@@ -19,12 +19,16 @@ def email_to_body(*, from_: str, subject: str, snippet: str) -> str:
 class GmailWatcher(BaseWatcher):
     """Polls Gmail for unread mail. Dormant (enabled=False) until token exists."""
 
+    SOURCE = "gmail_watcher"
+
     def __init__(self, vault: Path, state_dir: Path):
         super().__init__(vault, state_dir)
         self.token_path = repo_relative("GMAIL_TOKEN_PATH",
                                         "secrets/gmail_token.json")
-        self.seen = SeenStore(self.state_dir / "gmail_seen.json")
-        self.enabled = self.token_path.exists()
+        self.seen = self.make_seen("gmail_seen.json")
+        # is_file(), not exists(): a blank env var used to resolve to the repo
+        # root — a directory — and "activate" the watcher onto a folder.
+        self.enabled = self.token_path.is_file()
         self._service = None
         if not self.enabled:
             self.log.info("no token at %s — Gmail watcher dormant "
@@ -58,11 +62,8 @@ class GmailWatcher(BaseWatcher):
             body = email_to_body(from_=headers.get("From", "?"),
                                  subject=headers.get("Subject", "(no subject)"),
                                  snippet=full.get("snippet", ""))
-            md = needs_action_markdown(item_type="email",
-                                       source="gmail_watcher", body=body,
-                                       extra={"gmail_id": m["id"]})
-            out = self.needs_action / action_filename("email", m["id"])
-            out.write_text(md, encoding="utf-8")
+            out = self.write_item(item_type="email", slug=m["id"], body=body,
+                                  extra={"gmail_id": m["id"]})
             self.seen.mark(m["id"])
             created.append(out)
         return created

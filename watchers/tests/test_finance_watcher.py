@@ -40,7 +40,7 @@ def test_rows_appended_and_big_amount_flagged(tmp_path: Path):
     assert len(created) == 1                      # one summary action item
     item = created[0].read_text(encoding="utf-8")
     assert "type: finance" in item
-    assert "3 transactions" in item and "2 flagged" in item
+    assert "3 new transactions" in item and "2 flagged" in item
 
 
 def test_rows_land_inside_table_not_below_trailing_prose(tmp_path: Path):
