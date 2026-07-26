@@ -70,8 +70,9 @@ You need: a Facebook **Page** you admin (posts will go there).
 6. Short-lived token: go to **developers.facebook.com/tools/explorer**:
    - Top right "Meta App": select `AI-Employee`
    - "User or Page": **Get User Access Token**
-   - Permissions box — add these three: `pages_show_list`,
-     `pages_manage_posts`, `pages_read_engagement`
+   - Permissions box — add these five: `pages_show_list`,
+     `pages_manage_posts`, `pages_read_engagement`, `instagram_basic`,
+     `instagram_content_publish` (the last two power Instagram posting at Gold)
    - Click **Generate Access Token** → approve the popup (select your Page) →
      copy the long string → save as the ONLY contents of:
      `P:\Hackathon-00\secrets\fb_short_token.txt`
