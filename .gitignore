@@ -12,6 +12,9 @@ secrets/
 *session*/
 playwright/.cache/
 
+# ── Watcher runtime state (seen-file dedupe stores) ─────────────
+watchers/state/
+
 # ── Python ──────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]

@@ -1,4 +1,4 @@
-# AI Employee Factory — Constitution v1.0.0
+# AI Employee Factory — Constitution v1.1.0
 
 Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
 Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
@@ -21,7 +21,7 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 
 | Session | Role | Your zone (write ONLY here) |
 |---|---|---|
-| S0 Foreman | Integrator, reviews, ALL git | `CLAUDE.md`, `specs/`, `docs/`, `README.md`, `.gitignore`, `.env.example` |
+| S0 Foreman | Integrator, reviews, ALL git | `CLAUDE.md`, `specs/`, `docs/`, `README.md`, `.gitignore`, `.env.example` — with two open-write exceptions for everyone: any session may CREATE new files in `specs/requests/` and may append to its own `specs/status/<session>.md` |
 | S1 Librarian | Vault & Skills | `AI_Employee_Vault/`, `.claude/skills/`, `.claude/agents/` |
 | S2 Sentinel | Watchers | `watchers/` |
 | S3 Hands | MCP servers | `mcp/` |
@@ -69,14 +69,18 @@ payments (all — and payments stay DRY_RUN forever in this project), messages t
 contacts, bulk sends, and every social post until the user loosens
 `Company_Handbook.md`. The orchestrator executes only from `Approved/`.
 
-## Current State — Wave 0 (amend each wave)
+## Current State — Wave 0 closing (amend each wave)
 
-- [x] Design approved; spec + constitution v1 committed; repo initialized
-- [ ] S0: credentials guide (`docs/credentials-setup.md`) → Mustafa gathers Gmail
-      OAuth + FB Page token in parallel
-- [ ] S0: per-session plans via writing-plans → `specs/sessions/S*.md`
-- [ ] **Wave 1 (Bronze)** next: S1 + S2 tabs open once their plan files exist.
-      Gate: file dropped in `Inbox/` → triage → plan → `Done/`, zero credentials.
+- [x] Design approved by user; spec + constitution committed; GitHub repo live:
+      https://github.com/MustafaAgentBuilder/Personal-AI-Employee-HAC0
+- [x] Vault skeleton bootstrapped at `AI_Employee_Vault/` (one-time S0 scaffolding,
+      ratified amendment; S1 owns the vault from Wave 1). User opens it in Obsidian.
+- [x] S0: per-session plans → `specs/sessions/S*.md`
+- [x] S0: credentials guide → `docs/credentials-setup.md` (Mustafa gathers Gmail
+      OAuth + FB Page credentials in parallel with Wave 1)
+- [ ] **Wave 1 (Bronze) — OPEN**: launch S1 + S2 tabs (kickoff messages in their
+      plan files). Gate: file dropped in `Inbox/` → triage → plan → `Done/`,
+      zero credentials.
 
 ## Operating the Factory (guide for Mustafa)
 
@@ -98,4 +102,5 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1.0 | 2026-07-26 | Vault skeleton bootstrapped by S0 (one-time scaffolding exception to Zone law; S1 owns `AI_Employee_Vault/` from Wave 1). Wave 0 state updated; GitHub remote recorded |
 | 1.0.0 | 2026-07-26 | Founding constitution: identity protocol, Seven Laws, toolchain, HITL hard rules, Wave 0 state |

@@ -149,7 +149,7 @@ bottleneck and sessions starve on unfinished contracts.
 |---|---|---|
 | Gmail reading | Buy lib, build thin | `google-api-python-client` + ~80-line watcher |
 | Gmail sending | Build thin MCP | official `mcp` SDK + Gmail API; auditable ~100 lines |
-| File watching | Buy lib | `watchdog` + thin handler |
+| File watching | Build trivial | polling scanner with JSON seen-store (30s cadence; fewer deps and easier to unit-test than the `watchdog` lib) |
 | Bank/finance | Build trivial | CSV-drop parser → `Accounting/Current_Month.md` |
 | WhatsApp | Defer | Playwright web session; dry-run only unless user opts in |
 | LinkedIn posting | Build, draft-mode default | Playwright poster; real only if user connects |
