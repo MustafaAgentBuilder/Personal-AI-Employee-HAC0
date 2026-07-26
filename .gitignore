@@ -34,6 +34,8 @@ cloud/odoo/*.dump
 # ── Obsidian per-machine UI state (vault config IS committed) ───
 AI_Employee_Vault/.obsidian/workspace.json
 AI_Employee_Vault/.obsidian/workspace-mobile.json
+# Mustafa sometimes opens the repo ROOT as a vault — keep that state local
+/.obsidian/
 
 # ── OS noise ─────────────────────────────────────────────────────
 Thumbs.db
