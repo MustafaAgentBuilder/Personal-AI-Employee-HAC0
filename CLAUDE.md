@@ -27,7 +27,7 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 | S3 Hands | MCP servers | `mcp/` |
 | S4 Engine | Orchestration | `orchestrator/`, `.claude/hooks/`, `.claude/settings.json`, `scripts/` |
 | S5 Controller | Business/Odoo (Gold) | `cloud/odoo/` |
-| S6 Skypilot | Cloud (Platinum) | `cloud/` except `cloud/odoo/` |
+| S6 Skypilot | Cloud (Platinum) | `cloud/` (during Wave 3, `cloud/odoo/` belongs to S5; from Wave 4 S6 may edit it for VM deployment) |
 
 ## The Seven Laws
 

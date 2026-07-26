@@ -99,7 +99,7 @@ uses.
 | **S2 Sentinel** | Watchers | `watchers/` | base/gmail/filesystem/finance watchers (+ whatsapp later, deferred) |
 | **S3 Hands** | MCP servers | `mcp/` | email-mcp, facebook-mcp, odoo-mcp, linkedin-draft; all DRY_RUN-capable |
 | **S4 Engine** | Orchestration | `orchestrator/`, `.claude/hooks/`, `.claude/settings.json`, `scripts/` | orchestrator, watchdog, approval-executor, schedules, Ralph Wiggum Stop hook |
-| **S5 Controller** | Business systems (Gold) | `cloud/odoo/` | Odoo 19 Community docker-compose + seed data; briefing pipeline (specs → S1/S4) |
+| **S5 Controller** | Business systems (Gold) | `cloud/odoo/` | Odoo 19 Community docker-compose + seed data; authors the briefing/audit contracts — the ceo-briefing skill itself is built by S1 and scheduled by S4 |
 | **S6 Skypilot** | Cloud (Platinum) | `cloud/` (except odoo/ during Wave 3) | VM deploy, systemd, git vault sync, cloud/local work-zone split |
 
 Build-phase ownership governs *sessions*; at runtime the vault is written by the
