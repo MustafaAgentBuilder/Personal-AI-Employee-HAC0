@@ -46,6 +46,12 @@ status: pending          # pending | in_progress | done
 ```
 Body: human-readable content + optional `## Suggested Actions` checklist.
 
+**Additive fields are allowed** (S0 ruling, 2026-07-26): a producer may add
+source-specific frontmatter keys after the required six — e.g. `original_name`
+(filesystem watcher), `csv_file` (finance watcher), `gmail_id` (Gmail watcher).
+Consumers must ignore keys they don't know. Renaming or omitting a required key is
+still a contract violation.
+
 ## Schema B — Plan (Plans/PLAN_*.md)
 
 ```yaml
@@ -57,6 +63,31 @@ status: draft | pending_approval | executing | complete
 ```
 Body: `## Objective`, `## Steps` (markdown checkboxes; approval-gated steps marked
 `(REQUIRES APPROVAL)`).
+
+### ⚠️ Approval-marker literal (S0 ruling, 2026-07-26 — Wave 1 review P1)
+
+The marker is the **exact 21-character literal `(REQUIRES APPROVAL)`** — nothing
+inside the parentheses. Rationale goes AFTER the closing paren:
+
+```
+- [ ] Send the reply to client@example.com (REQUIRES APPROVAL) — new contact, per
+      Company_Handbook approval thresholds
+```
+
+Never `(REQUIRES APPROVAL — new contact)`. Wave 2's `request-approval` skill, the
+Ralph Wiggum Stop hook, and gate checks detect gating by exact-string match; text
+inside the parens makes an approval-gated step look **ungated**. This fails OPEN,
+which is the one direction HITL must never fail.
+
+### Plan lifecycle (S0 ruling — Wave 1 review P4/P6)
+
+A plan travels with the item it serves: when the item moves to `Done/`, its
+`PLAN_*.md` moves too (one audit trail, one place). Frontmatter `status` must stay
+honest — `complete` ONLY when every step is checked; use `superseded` when a plan is
+retired unfinished (rehearsals, resets, abandoned work). Counting rule for
+dashboards is mechanical, not judgment-based: **an "action item" is any `*.md` in
+the folder that has schema-A frontmatter and whose name does not start with
+`PLAN_`.** `.gitkeep` and non-frontmatter files never count.
 
 ## Schema C — Approval request (Pending_Approval/*.md)
 
