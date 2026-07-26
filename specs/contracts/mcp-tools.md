@@ -1,0 +1,59 @@
+# Contract: MCP Tools (v1 — Wave 2 draft by S0, S3 ratifies before building)
+
+**Status:** Drafted by S0, 2026-07-26. S3 reviews and files an AMEND request if any
+signature is wrong; S4's `approval_executor.py` codes against THIS file.
+
+## Universal rules (every server, no exceptions)
+
+1. **DRY_RUN**: every tool reads `DRY_RUN` (default `true`). When true it validates
+   inputs, writes the audit line with `"dry_run": true`, and returns
+   `{"status": "dry_run", "would_have": {...}}` — never touching the network.
+2. **Audit**: every call appends exactly one schema-D JSON line to
+   `AI_Employee_Vault/Logs/<YYYY-MM-DD>.json` (see `vault-folders.md`), including
+   failures (`"result": "failure"`, `"error": "<message>"`).
+3. **Rate limits**: enforced server-side from env (`MAX_EMAILS_PER_HOUR=10`,
+   `MAX_POSTS_PER_DAY=3`), counted from the audit log. Exceeding = refuse, don't queue.
+4. **Secrets**: read from the `*_PATH` files named in `.env.example`. Never log,
+   echo, or return a token; never write one into the vault.
+5. **No autonomy**: these servers are dumb hands. They never decide *whether* to act
+   — `approval_executor.py` calls them only for a file the human moved to `Approved/`.
+
+## `email-mcp` (Wave 2, S3)
+
+| Tool | Args | Returns |
+|---|---|---|
+| `send_email` | `to: str`, `subject: str`, `body: str`, `attachment_path: str \| None` | `{status, message_id, dry_run}` |
+| `list_recent` | `query: str = "is:unread"`, `max_results: int = 10` | `[{id, from, subject, snippet}]` |
+
+Uses `GMAIL_SEND_TOKEN_PATH` (send scope) — deliberately a different token file from
+the watcher's read-only `GMAIL_TOKEN_PATH`, so the Platinum cloud agent can hold read
+access while send stays local-only. Rejects any `to` not present in the approval
+file's frontmatter (defence in depth against a mis-parsed warrant).
+
+## `facebook-mcp` (Wave 3, S3) — Page **AI.Mustafa**
+
+| Tool | Args | Returns |
+|---|---|---|
+| `post_to_page` | `message: str`, `link: str \| None` | `{status, post_id, dry_run}` |
+| `post_to_instagram` | `caption: str`, `image_path: str` | `{status, media_id, dry_run}` |
+| `page_summary` | `days: int = 7` | `{posts: [{id, message, likes, comments, reach}]}` |
+
+Reads `FB_PAGE_ID` + `FB_PAGE_ACCESS_TOKEN_PATH` (permanent Page token, already
+obtained). Instagram publishing requires the professional IG account linked to the
+Page and uses the two-step create-container → publish flow.
+
+## `odoo-mcp` (Wave 3, S5 spec / S3 build)
+
+| Tool | Args | Returns |
+|---|---|---|
+| `create_invoice` | `customer: str`, `lines: [{description, qty, unit_price}]`, `due_date: str` | `{status, invoice_id, total, dry_run}` |
+| `list_invoices` | `state: str = "open"`, `since: str \| None` | `[{id, customer, total, state, due_date}]` |
+| `weekly_numbers` | `week_start: str` | `{revenue, invoices_sent, invoices_paid, expenses}` |
+
+JSON-RPC against `ODOO_URL` with `ODOO_DB` / `ODOO_USER` / `ODOO_API_KEY_PATH`.
+Posting an invoice (making it official) always requires approval; drafting doesn't.
+
+## Naming law
+
+Tool names are `snake_case` verbs. Adding a tool = update this file first (S3 files
+the request), then implement — so S4's executor never guesses a name.

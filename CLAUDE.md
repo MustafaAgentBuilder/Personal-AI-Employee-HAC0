@@ -1,4 +1,4 @@
-# AI Employee Factory — Constitution v1.2.0
+# AI Employee Factory — Constitution v1.3.0
 
 Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
 Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
@@ -57,11 +57,20 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 
 **Python 3.14 (this machine's installed version — never download another
 interpreter; it satisfies the hackathon's "3.13 or higher")** + **UV** for
-everything Python (watchers, MCP servers via official `mcp` SDK, orchestrator). Docker Compose for Odoo 19 Community. `claude -p` headless for
-runtime reasoning. Windows Task Scheduler (local) / systemd (cloud VM). Playwright
-Python for browser automation. No Node services, no databases, no web frontends —
-Obsidian IS the GUI. Don't introduce a technology the design doesn't name without an
-approved amendment.
+everything Python (watchers, MCP servers via official `mcp` SDK, orchestrator).
+Docker Compose for Odoo 19 Community. `claude -p` headless for runtime reasoning.
+Windows Task Scheduler (local) / systemd (cloud VM). Playwright Python for browser
+automation. No Node services, no databases, no web frontends — Obsidian IS the GUI.
+Don't introduce a technology the design doesn't name without an approved amendment.
+
+> ⚠️ **uv trap (found by S2 in Wave 1 — applies to S3 and S4 too):** `uv init`
+> silently prefers a uv-cached interpreter over your PATH Python; it picked 3.13.1
+> with no error or warning. After `uv init`, ALWAYS verify `uv run python -V`
+> prints **3.14.x**. If it doesn't: set `.python-version` to `3.14` and
+> `requires-python = ">=3.14"` in `pyproject.toml`, then
+> `rm -r .venv uv.lock; uv sync --python C:\Python314\python.exe`.
+> `requires-python` is the important half — it turns a silent wrong pick into a
+> hard resolution error.
 
 ## HITL Hard Rules (runtime, not negotiable by any session or skill)
 
@@ -70,18 +79,22 @@ payments (all — and payments stay DRY_RUN forever in this project), messages t
 contacts, bulk sends, and every social post until the user loosens
 `Company_Handbook.md`. The orchestrator executes only from `Approved/`.
 
-## Current State — Wave 0 closing (amend each wave)
+## Current State — Wave 1 (Bronze) delivered (amend each wave)
 
-- [x] Design approved by user; spec + constitution committed; GitHub repo live:
+- [x] **Wave 0**: design, constitution, contracts, plans, GitHub repo live:
       https://github.com/MustafaAgentBuilder/Personal-AI-Employee-HAC0
-- [x] Vault skeleton bootstrapped at `AI_Employee_Vault/` (one-time S0 scaffolding,
-      ratified amendment; S1 owns the vault from Wave 1). User opens it in Obsidian.
-- [x] S0: per-session plans → `specs/sessions/S*.md`
-- [x] S0: credentials guide → `docs/credentials-setup.md` (Mustafa gathers Gmail
-      OAuth + FB Page credentials in parallel with Wave 1)
-- [ ] **Wave 1 (Bronze) — OPEN**: launch S1 + S2 tabs (kickoff messages in their
-      plan files). Gate: file dropped in `Inbox/` → triage → plan → `Done/`,
-      zero credentials.
+- [x] **Credentials — ALL DONE** (not needed until Wave 2): Gmail OAuth client
+      (Internal), Meta app `AI-Employee00`, Page **AI.Mustafa**
+      (`FB_PAGE_ID=1217992011400756`) with a **never-expiring** Page token,
+      Instagram app. WhatsApp needs only a QR scan when its watcher ships.
+- [x] **Wave 1 — S1 Librarian**: 4 Agent Skills live in `.claude/skills/`
+      (triage-inbox, plan-task, update-dashboard, audit-log); contract ratified at
+      `specs/contracts/skills-io.md`.
+- [x] **Wave 1 — S2 Sentinel**: `watchers/` UV project — schema/base/inbox/finance/
+      gmail watchers + `run_watchers.py`, tests green on Python 3.14.
+- [ ] **Wave 2 (Silver) — NEXT**: S3 Hands (`mcp/email`, socials) + S4 Engine
+      (orchestrator, approval-executor, Ralph Wiggum Stop hook, Task Scheduler).
+      Detailed plans to be written by S0 before those tabs launch.
 
 ## Operating the Factory (guide for Mustafa)
 
@@ -103,6 +116,7 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3.0 | 2026-07-26 | Wave 1 (Bronze) delivered by S1+S2 and reviewed. Toolchain law: uv-cached-interpreter trap + verification step (from `REQ_S2_uv_python_pin`). `specs/contracts/skills-io.md` ratified (from `REQ_S1_skills-io-contract`), including the Inbox→Needs_Action layer ruling |
 | 1.2.0 | 2026-07-26 | Toolchain law: use the machine's installed Python 3.14, never download an interpreter (Mustafa's call). All credentials obtained (Gmail, FB Page "AI.Mustafa", IG) |
 | 1.1.0 | 2026-07-26 | Vault skeleton bootstrapped by S0 (one-time scaffolding exception to Zone law; S1 owns `AI_Employee_Vault/` from Wave 1). Wave 0 state updated; GitHub remote recorded |
 | 1.0.0 | 2026-07-26 | Founding constitution: identity protocol, Seven Laws, toolchain, HITL hard rules, Wave 0 state |
