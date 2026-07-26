@@ -78,13 +78,20 @@ already exists.
 
 ```yaml
 ---
-type: email | whatsapp | file_drop | finance | manual
-source: gmail_watcher | filesystem_watcher | finance_watcher | user
+type: email | whatsapp | file_drop | finance | manual | system
+source: gmail_watcher | filesystem_watcher | finance_watcher | user | orchestrator | executor | <mcp-name>
 received: ISO-8601
 priority: high | normal | low
 status: pending          # pending | in_progress | done
 ---
 ```
+
+**`system` added (S0 ruling, 2026-07-26 — answering S2's request):** use `type:
+system` when the machinery itself needs human attention — a corrupt state file, a
+watcher that failed three times, an MCP call that errored after approval, a
+scheduled run that didn't happen. `manual` means "a human put this here", so
+overloading it hid real failures among real work. Every layer now has the same word
+for "I broke, look at me": watchers, orchestrator, executor, and MCP servers.
 Body: human-readable content + optional `## Suggested Actions` checklist.
 
 **Additive fields are allowed** (S0 ruling, 2026-07-26): a producer may add
