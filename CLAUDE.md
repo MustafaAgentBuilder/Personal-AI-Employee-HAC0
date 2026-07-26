@@ -1,4 +1,4 @@
-# AI Employee Factory — Constitution v1.1.0
+# AI Employee Factory — Constitution v1.2.0
 
 Project: **Personal AI Employee Hackathon 0** (PIAIC) — building a Digital FTE.
 Owner: Mustafa. Full design: `docs/superpowers/specs/2026-07-26-ai-employee-design.md`.
@@ -55,8 +55,9 @@ message ("You are Session S2 …"). If you were not told, ASK before touching an
 
 ## Toolchain Law
 
-Python 3.13 + **UV** for everything Python (watchers, MCP servers via official `mcp`
-SDK, orchestrator). Docker Compose for Odoo 19 Community. `claude -p` headless for
+**Python 3.14 (this machine's installed version — never download another
+interpreter; it satisfies the hackathon's "3.13 or higher")** + **UV** for
+everything Python (watchers, MCP servers via official `mcp` SDK, orchestrator). Docker Compose for Odoo 19 Community. `claude -p` headless for
 runtime reasoning. Windows Task Scheduler (local) / systemd (cloud VM). Playwright
 Python for browser automation. No Node services, no databases, no web frontends —
 Obsidian IS the GUI. Don't introduce a technology the design doesn't name without an
@@ -102,5 +103,6 @@ stopping: status update + (if needed) requests filed.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2.0 | 2026-07-26 | Toolchain law: use the machine's installed Python 3.14, never download an interpreter (Mustafa's call). All credentials obtained (Gmail, FB Page "AI.Mustafa", IG) |
 | 1.1.0 | 2026-07-26 | Vault skeleton bootstrapped by S0 (one-time scaffolding exception to Zone law; S1 owns `AI_Employee_Vault/` from Wave 1). Wave 0 state updated; GitHub remote recorded |
 | 1.0.0 | 2026-07-26 | Founding constitution: identity protocol, Seven Laws, toolchain, HITL hard rules, Wave 0 state |
