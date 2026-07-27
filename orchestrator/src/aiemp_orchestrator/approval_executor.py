@@ -23,9 +23,11 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-# `_local_now` is private only because nothing outside vaultio needed a TZ-aware
-# "today" before now; REQ_S4_vaultio_shared_helpers asks S3 to promote it.
-from vaultio.core import _local_now, atomic_write, audit, repo_root
+# One warrant parser for both doors. The executor validates a warrant and the email
+# CLI then re-validates the same bytes; while each had its own copy, a BOM parsed as
+# "valid" here and "not an approval request" there — a divergence on the authorisation
+# seam. Single-sourced by S3 per S0's pre-gate ruling (REQ_S4_vaultio_shared_helpers).
+from vaultio.core import atomic_write, audit, local_now, parse_frontmatter, repo_root
 
 from .config import settings
 
@@ -46,36 +48,6 @@ NO_OP_ACTIONS = {"other"}
 
 ACTION_TYPE = "approval_executed"   # distinct from the CLI's own `email_send` line,
 # so the executor's audit entries can never be miscounted as sends against a rate limit.
-
-
-# ── parsing ──────────────────────────────────────────────────────────────────
-
-def _frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Flat `key: value` map between the first two `---`, plus the body.
-
-    Same deliberate non-YAML reader the email CLI uses: a warrant is a flat string
-    map, and a full YAML engine (anchors, tags, type coercion) has no business
-    deciding what an authorisation says.
-
-    The BOM strip is not cosmetic. Windows editors (and PowerShell 5.1's
-    `-Encoding utf8`) prefix U+FEFF, which makes the opening `---` not equal
-    `---`, which makes a perfectly good warrant parse as "no frontmatter at all".
-    Found live: an approved send was rejected for having `type=None`.
-    """
-    lines = text.lstrip("\ufeff").splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {}, text
-    fields: dict[str, str] = {}
-    for i, line in enumerate(lines[1:], start=1):
-        if line.strip() == "---":
-            return fields, "\n".join(lines[i + 1:]).strip()
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, sep, value = stripped.partition(":")
-        if sep:
-            fields[key.strip()] = value.strip().strip("'\"")
-    return {}, text          # unterminated frontmatter: no warrant at all
 
 
 # ── moving files without ever destroying one ─────────────────────────────────
@@ -183,7 +155,7 @@ def _escalate(claimed: Path, vault: Path, action: str, code: int, output: str,
                if terminal else
                "exit 1 — transport failure. The send may or may not have landed, "
                "so the executor will not retry it automatically.")
-    date = _local_now().date().isoformat()
+    date = local_now().date().isoformat()
     name = f"SYSTEM_{claimed.stem}_{date}.md"
     # Fences, not inline: CLI output is arbitrary text. Neutralise any fence it
     # contains rather than letting it break out into the surrounding markdown.
@@ -192,7 +164,7 @@ def _escalate(claimed: Path, vault: Path, action: str, code: int, output: str,
     doc = f"""---
 type: system
 source: executor
-received: {_local_now().isoformat(timespec="seconds")}
+received: {local_now().isoformat(timespec="seconds")}
 priority: high
 status: pending
 ---
@@ -255,7 +227,7 @@ def scan_once() -> list[dict]:
                                    s.dry_run))
             continue
 
-        fields, _body = _frontmatter(text)
+        fields, _body = parse_frontmatter(text)
         action = fields.get("action", "")
 
         if fields.get("type") != "approval_request":

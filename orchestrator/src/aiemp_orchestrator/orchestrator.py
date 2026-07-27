@@ -23,10 +23,9 @@ import sys
 import time
 from pathlib import Path
 
-from vaultio.core import audit, repo_root
+from vaultio.core import audit, parse_frontmatter, repo_root
 
 from . import approval_executor
-from .approval_executor import _frontmatter
 from .config import child_env, settings
 
 WAKE_TIMEOUT = 900          # `claude -p` on a full inbox; longer than any real triage
@@ -50,7 +49,7 @@ def pending_items() -> list[Path]:
     items = []
     for path in sorted((settings().vault / "Needs_Action").glob("*.md")):
         try:
-            fields, _ = _frontmatter(path.read_text(encoding="utf-8"))
+            fields, _ = parse_frontmatter(path.read_text(encoding="utf-8"))
         except OSError:
             continue                        # unreadable now; next tick will retry
         if fields.get("status", "pending") == "pending":
