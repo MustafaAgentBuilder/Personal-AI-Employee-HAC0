@@ -64,13 +64,19 @@ the warrant was good and the send did not land · `2` refused, re-running will n
 Machine-readable JSON goes to **stdout**; warnings and diagnostics go to **stderr**, so
 `... | json.load` is safe.
 
-## Known deviation
+## Timezone
 
-`TZ` (`Asia/Karachi`) cannot be honoured on Windows — no IANA tz database ships with
-the OS, so `ZoneInfo` raises and log files are dated in UTC. The fallback **warns
-once** rather than swallowing the error. Fix is pending
-`specs/requests/AMEND_tzdata_dependency.md`; when ratified it is `uv add tzdata` and
-the warning disappears with no code change.
+`TZ` (`Asia/Karachi`) governs user-facing dates, including which day's log file a
+line lands in. Windows ships no IANA tz database, so this needs the `tzdata` wheel
+(approved in Constitution v1.6.0 and declared by `vaultio`) — verified live:
+
+```
+_local_now  : 2026-07-26T23:05:22+05:00      offset 5:00:00
+UTC         : 2026-07-26T18:05:22+00:00
+```
+
+If a venv is ever unsynced the code falls back to UTC and **warns once** rather than
+dating files wrongly in silence.
 
 ## Not built yet (Wave 3)
 

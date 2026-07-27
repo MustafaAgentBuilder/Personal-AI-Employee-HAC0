@@ -77,8 +77,10 @@ def _local_now() -> datetime:
     """Now in the configured TZ — governs user-facing dates only (env-vars.md).
 
     Windows ships no IANA tz database, so ZoneInfo("Asia/Karachi") raises unless
-    the `tzdata` wheel is installed. Falling back to UTC silently is exactly the
-    D13 bug S2 flagged, so the fallback warns once instead of hiding.
+    the `tzdata` wheel is installed (approved, Constitution v1.6.0 — it is a
+    declared dependency of this package). The fallback is kept for a venv that was
+    not synced, and warns once: falling back to UTC *silently* is exactly the D13
+    bug S2 flagged, and a wrong date nobody is told about is worse than a loud one.
     """
     global _TZ_WARNED
     tz_name = env("TZ", "UTC")
@@ -90,7 +92,7 @@ def _local_now() -> datetime:
             _TZ_WARNED = True
             warnings.warn(
                 f"TZ={tz_name!r} unavailable ({exc}); dating vault files in UTC. "
-                "Install the `tzdata` wheel (AMEND_tzdata_dependency) to fix.",
+                "Run `uv sync` — `tzdata` is a declared dependency of vaultio.",
                 RuntimeWarning, stacklevel=2,
             )
         return datetime.now(UTC)
@@ -130,11 +132,16 @@ def audit(action_type: str, target: str, parameters: dict | None = None, *,
 
 
 def count_recent_actions(action_type: str, within_seconds: int) -> int:
-    """Count successful actions of a type in the window — the rate-limit source.
+    """Count successful REAL actions of a type in the window — the rate-limit source.
 
     Reads the audit log rather than an in-memory counter so the limit survives a
     restart: a crashed-and-relaunched executor must not get a fresh quota.
     Only the last two day-files are scanned; any window we enforce is <= 24h.
+
+    Dry runs are excluded (S0 ruling, Constitution v1.6.0): the limit means "≤10
+    emails actually left this machine", and a rehearsal sends nothing. Counting
+    them let a dry-run demo lock out real sends for an hour. A line with no
+    `dry_run` key still counts, so an unrecognised entry errs toward refusing.
     """
     cutoff = datetime.now(UTC) - timedelta(seconds=within_seconds)
     total = 0
@@ -150,6 +157,8 @@ def count_recent_actions(action_type: str, within_seconds: int) -> int:
                 continue
             if entry.get("result") != "success":
                 continue
+            if entry.get("dry_run"):
+                continue          # a rehearsal sent nothing; it consumes no quota
             try:
                 ts = datetime.fromisoformat(entry["timestamp"])   # 3.11+ parses "Z"
             except (KeyError, ValueError):

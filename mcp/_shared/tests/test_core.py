@@ -65,7 +65,29 @@ def test_count_recent_actions_windows_correctly(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("VAULT_PATH", str(tmp_path))
     (tmp_path / "Logs").mkdir()
     for _ in range(3):
-        audit("email_send", "x@example.com")
-    audit("dashboard_updated", "Dashboard.md")
+        audit("email_send", "x@example.com", dry_run=False)
+    audit("dashboard_updated", "Dashboard.md", dry_run=False)
     assert count_recent_actions("email_send", 3600) == 3
     assert count_recent_actions("email_send", 0) == 0     # zero-width window
+
+
+def test_dry_runs_do_not_consume_rate_limit_quota(tmp_path: Path, monkeypatch):
+    """S0 ruling v1.6.0: the limit counts emails that actually left the machine.
+    Before this, ten dry-run rehearsals locked out real sends for an hour."""
+    monkeypatch.setenv("VAULT_PATH", str(tmp_path))
+    (tmp_path / "Logs").mkdir()
+    for _ in range(5):
+        audit("email_send", "x@example.com", dry_run=True)
+    assert count_recent_actions("email_send", 3600) == 0
+
+    audit("email_send", "x@example.com", dry_run=False)
+    assert count_recent_actions("email_send", 3600) == 1
+
+
+def test_failed_and_refused_actions_do_not_consume_quota(tmp_path: Path, monkeypatch):
+    """A send that never landed must not eat the quota of one that could."""
+    monkeypatch.setenv("VAULT_PATH", str(tmp_path))
+    (tmp_path / "Logs").mkdir()
+    audit("email_send", "x@example.com", dry_run=False, result="failure",
+          error="gmail 503")
+    assert count_recent_actions("email_send", 3600) == 0
