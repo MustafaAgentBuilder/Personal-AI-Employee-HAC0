@@ -32,6 +32,15 @@ CLI contract (identical for every MCP package):
 - It re-validates the warrant itself (expiry, required fields, action type) and
   refuses rather than trusting the caller.
 
+**One warrant parser (S0 ruling, 2026-07-27 — from REQ_S4_vaultio_shared_helpers):**
+schema-C frontmatter is parsed by exactly one function, `vaultio.core.parse_frontmatter`,
+imported by every door (executor + each MCP CLI). It is BOM-tolerant
+(`text.lstrip("﻿")`) because this vault is Windows-native and Obsidian-edited.
+A warrant is parsed twice on the way to a send — validate, then execute — and if the
+two parsers disagree (e.g. one strips a BOM, one does not), there is a class of file
+one door accepts and the other refuses. On the authorisation seam that is a security
+bug. New MCP packages import this parser; they never copy it.
+
 **Rate-limit counting (S0 ruling, 2026-07-26):** only **non-dry-run successes**
 count toward `MAX_EMAILS_PER_HOUR` / `MAX_POSTS_PER_DAY`. Rationale: dry runs send
 nothing, and letting them consume quota means a testing session can starve the one
