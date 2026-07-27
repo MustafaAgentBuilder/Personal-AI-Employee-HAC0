@@ -1,5 +1,5 @@
 {
-  "$comment": "S4 Engine zone. Hooks + the permission boundary for the headless employee (claude -p). See specs/status/S4.md for the security justification S0 reviews.",
+  "$comment": "S4 Engine zone. Hooks + the permission boundary for the headless employee (claude -p). Corrected per REQ_S4_hitl_self_approval_hole.md, ratified by S0 2026-07-26. Mustafa copies this over .claude/settings.json (the permission classifier rightly refuses to let any session edit its own permissions file).",
   "hooks": {
     "Stop": [
       {
@@ -31,14 +31,17 @@
       "Edit(AI_Employee_Vault/**)",
       "Glob",
       "Grep",
-      "Skill"
+      "Skill",
+      "Bash(mv:*)",
+      "Bash(mkdir:*)",
+      "PowerShell(Move-Item:*)",
+      "PowerShell(New-Item:*)"
     ],
     "deny": [
       "Read(secrets/**)",
       "Read(.env)",
       "Write(AI_Employee_Vault/Approved/**)",
-      "Edit(AI_Employee_Vault/Approved/**)",
-      "Write(AI_Employee_Vault/Logs/**)"
+      "Edit(AI_Employee_Vault/Approved/**)"
     ]
   }
 }
