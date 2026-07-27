@@ -1,7 +1,7 @@
 ---
 type: dashboard
 single_writer: local_reasoning_loop
-last_updated: 2026-07-26T16:01:40Z
+last_updated: 2026-07-27T15:38:30Z
 ---
 
 # 🧑‍💼 AI Employee — Dashboard
@@ -14,14 +14,33 @@ last_updated: 2026-07-26T16:01:40Z
 
 | | |
 |---|---|
-| Employee status | 🟢 **Bronze operational** — perception + reasoning verified end to end |
-| Watchers online | 3 (Inbox, Finance, Gmail-dormant) · manual runs until Wave 2 |
-| Pending approvals | 0 → `Pending_Approval/` |
-| Items needing action | 0 → `Needs_Action/` (queue clear; 5 items in flight) |
+| Employee status | 🟢 **Bronze operational** — Wave 2 (Silver) skills landing: approval loop now fills |
+| Watchers online | 3 (Inbox, Finance, Gmail) · manual runs until Wave 2 orchestrator is scheduled |
+| Pending approvals | 3 → `Pending_Approval/` (awaiting your move to Approved/ or Rejected/) |
+| Items needing action | 0 → `Needs_Action/` (queue cleared; 6 items in flight in `In_Progress/local/`) |
 | Last briefing | — (Gold tier) |
 
 ## Recent Activity
 
+- [2026-07-27] **Triage cleared the 9-item queue**: 5 email items closed as
+  no-action (marketing, notifications, an expired sign-in link), 1 email item
+  claimed high-priority as **sensitive** (a security notification only Mustafa can
+  verify), 3 file-drop items closed as watcher re-detection duplicates of
+  already-claimed work.
+- [2026-07-27] 2 approval requests filed as human hand-offs (`action: other` —
+  nothing executes): 1 sign-in verification, 1 contract review. Both expire in
+  48h; pending approvals now 3.
+- [2026-07-27] Watcher dedupe gap observed: a slug-format change re-emitted 3
+  items for files still sitting in `Inbox/` — flagged for S2.
+- [2026-07-27] **First approval request filed**: 1 send_email →
+  `Pending_Approval/SEND_EMAIL_test_email_rehearsal_2026-07-27.md` (TEST fixture,
+  expires in 48h). Guard verified: a shell move into `Approved/` was blocked by the
+  hook — that folder stays human-write-only.
+- [2026-07-27] Reply drafted for the TEST_EMAIL_rehearsal item — the 2 facts not on
+  file (rate, timeline) are visible placeholders for the human, not inventions.
+- [2026-07-27] Wave 2 skills installed: draft-email-reply, request-approval. The
+  vault's approval loop is now complete end to end.
+- [2026-07-26] Watchers ingested 9 new items awaiting triage: 6 emails, 3 file drops.
 - [2026-07-26] **Bronze gate passed.** 3 drops → 3 action items → triaged → planned,
   queue cleared. Same-stem files (`Q4_proposal.pdf`/`.docx`) both survived; a bank
   memo containing a pipe left the ledger table intact; re-runs created nothing.
@@ -30,30 +49,10 @@ last_updated: 2026-07-26T16:01:40Z
 - [2026-07-26] Triage cycle on live watcher output: contract draft escalated to
   Mustafa as a legal matter (Handbook hard rule), July bank import claimed for
   categorising, duplicate CSV report closed as a no-op.
-- [2026-07-26] Finance re-import verified safe: 3 transactions already in the ledger
-  were skipped, not duplicated.
-- [2026-07-26] Dashboard refreshed — revenue math corrected to positive rows only,
-  task counting made mechanical (Wave 1 review P2/P4).
-- [2026-07-26] Wave 1 review fixes P1–P7 applied. Approval marker repaired in both
-  plans — gated steps now match the exact literal the Stop hook greps for.
-- [2026-07-26] `Done/PLAN_test_email_fixture_2026-07-26.md` corrected to
-  `status: superseded` — it was marked complete with all five steps unchecked.
-- [2026-07-26] Watchers ran: 2 new items awaiting triage — Q3 contract draft
-  (file drop) and July bank statement (finance).
-- [2026-07-26] Ledger imported 3 July transactions: $450.00 in, $908.99 out.
-- [2026-07-26] Plan drafted: `PLAN_test_email_rehearsal_2026-07-26.md` — quote reply,
-  send step gated on approval (new contact).
-- [2026-07-26] Claimed `TEST_EMAIL_rehearsal_2026-07-26.md` → `In_Progress/local/`,
-  priority raised to high (direct client request with deadline).
-- [2026-07-26] Wave 1 end-to-end rehearsal started from a clean vault.
-- [2026-07-26] First triage cycle closed: `TEST_EMAIL_fixture_2026-07-26.md` and its
-  plan moved to `Done/`.
-- [2026-07-26] Wave 1 skills installed: triage-inbox, plan-task, update-dashboard,
-  audit-log.
 
 ## Quick Stats (this month)
 
 - Revenue logged: **$1,650.00** → `Accounting/Current_Month.md` (165% of the $1,000 target)
 - Expenses: $923.49 (5 transactions imported; 3 flagged over the $100 threshold)
 - Recurring run-rate: ~$25/month (Spotify + domain) against a $50 ceiling
-- Emails handled: 0 · Posts published: 0 · Tasks completed: 4
+- Emails handled: 0 · Posts published: 0 · Tasks completed: 11

@@ -19,6 +19,12 @@ title, and the single-writer notice:
    describe it ("the marker the Stop hook greps for"), never reproduce it. Gate
    checks grep the whole vault for that string; narrating it here manufactures a
    hit in a file that contains no approval-gated step.
+   **Privacy: reference items by type + count only** ("triaged 2 email items",
+   "approval requested for 1 send_email") — never quote a real subject line,
+   sender, or recipient address. `Dashboard.md` is one of the few vault files the
+   public repo re-includes (vault-folders.md, privacy fail-closed ruling); a real
+   subject here publishes Mustafa's correspondence. `TEST_*` fixture names are the
+   only exception.
 3. **Quick Stats**:
    - **Revenue logged = sum of the POSITIVE amounts only** in the Amount column of
      `Accounting/Current_Month.md` (0 if the table is empty). Negative rows are
