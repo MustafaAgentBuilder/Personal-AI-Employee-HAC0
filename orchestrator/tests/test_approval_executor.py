@@ -136,6 +136,51 @@ def test_payment_is_refused_loudly(vault, monkeypatch):
     assert "payment" in (vault / "Rejected" / "PAY.md").read_text(encoding="utf-8").lower()
 
 
+def test_action_other_is_recorded_as_done_without_running_anything(vault, monkeypatch):
+    """`other` is contract-legal (schema C): "a human decision needs recording, no
+    machine action". S1's request-approval skill emits it for hand-offs like "verify
+    this sign-in yourself" — found live when the first `--once` tick produced two.
+    Approving one is a completed decision, so Rejected/ would say the opposite of
+    what happened in the one folder that means "the human declined"."""
+    _write_approval(vault, name="OTHER_verify.md",
+                    body=APPROVAL.replace("action: send_email", "action: other"))
+    (vault / "Plans" / "PLAN_demo.md").write_text("---\nstatus: draft\n---\n",
+                                                  encoding="utf-8")
+    called = False
+
+    def _never(pkg, path):
+        nonlocal called
+        called = True
+        return (0, "{}")
+
+    monkeypatch.setattr(ex, "_run_cli", _never)
+
+    results = ex.scan_once()
+
+    assert called is False                             # no package, nothing to run
+    assert (vault / "Done" / "OTHER_verify.md").exists()
+    assert (vault / "Done" / "PLAN_demo.md").exists()  # the plan still travels
+    assert list((vault / "Rejected").glob("*.md")) == []
+    assert results[0]["status"] == "recorded"
+
+    entry = _log_entries(vault)[-1]
+    assert entry["approval_status"] == "approved"
+    assert entry["approved_by"] == "human"
+    assert entry["result"] == "success"
+
+
+def test_an_expired_no_op_approval_is_still_refused(vault, monkeypatch):
+    """One expiry rule for every action. `other` costs nothing to run, but a warrant
+    whose mandate ran out last week is stale regardless of what it authorises."""
+    _write_approval(vault, name="OTHER_stale.md", expires="2020-01-01T00:00:00Z",
+                    body=APPROVAL.replace("action: send_email", "action: other"))
+    monkeypatch.setattr(ex, "_run_cli", lambda pkg, path: (0, "{}"))
+
+    ex.scan_once()
+
+    assert (vault / "Rejected" / "OTHER_stale.md").exists()
+
+
 def test_missing_expires_is_refused(vault, monkeypatch):
     body = APPROVAL.replace("expires: {expires}\n", "")
     _write_approval(vault, body=body)

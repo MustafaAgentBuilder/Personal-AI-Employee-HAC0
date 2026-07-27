@@ -27,7 +27,6 @@
   "permissions": {
     "allow": [
       "Read(AI_Employee_Vault/**)",
-      "Write(AI_Employee_Vault/**)",
       "Edit(AI_Employee_Vault/**)",
       "Glob",
       "Grep",

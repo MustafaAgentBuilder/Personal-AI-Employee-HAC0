@@ -126,14 +126,6 @@ def tick() -> dict:
         print(f"[watchers] ERROR: {exc}")
         watchers, watcher_error = EXIT_FAILED, f"{type(exc).__name__}: {exc}"
 
-    if watcher_error:
-        # Audited, because a dead perception layer is silent by nature: no new items
-        # looks exactly like a quiet inbox. The first live tick ran with the watchers
-        # broken and every other signal said the tick succeeded.
-        audit("watchers_run", "run_watchers.py --once", {"exit_code": watchers},
-              dry_run=s.dry_run, result="failure", error=watcher_error,
-              actor="orchestrator")
-
     items = pending_items()
     wake_exit = None
     if items:
@@ -146,6 +138,19 @@ def tick() -> dict:
               actor="orchestrator")
 
     executed = approval_executor.scan_once()
+
+    # One heartbeat line per tick, even when the tick did nothing. Everything else
+    # in this system is audited only when it acts, which makes the two states that
+    # matter most indistinguishable: "quiet inbox" and "the schedule stopped firing
+    # three days ago". A silence you cannot tell from health is not evidence.
+    # It is also the only proof that a *scheduled* (not hand-run) tick happened.
+    failure = watcher_error or (None if wake_exit in (None, 0)
+                                else f"claude -p exited {wake_exit}")
+    audit("tick", "orchestrator --once",
+          {"watchers_exit": watchers, "pending_items": len(items),
+           "woken": wake_exit is not None, "executed": len(executed)},
+          dry_run=s.dry_run, result="failure" if failure else "success",
+          error=failure, actor="orchestrator")
 
     return {"watchers": watchers, "pending_items": len(items),
             "woken": wake_exit is not None, "wake_exit": wake_exit,

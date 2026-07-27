@@ -36,6 +36,31 @@ Want to see exactly what it would install first, without touching anything?
 Re-running the registration is safe: it overwrites the two tasks rather than
 creating duplicates. Run it again any time you move the repo or reinstall `uv`.
 
+### ⚠️ The loop starts at your **next** logon, not at registration
+
+`AI Employee Loop` hangs off a logon trigger, and you are already logged in when you
+register it — so Windows shows it as `Ready` with **no next run time** until you sign
+out and back in (or reboot). That is the trigger doing exactly what it says; it is not
+a broken registration.
+
+Until then, run a tick yourself whenever you want one:
+
+```powershell
+Start-ScheduledTask -TaskName "AI Employee Loop"
+```
+
+**Worth knowing before you reboot:** once the loop is live it wakes Claude every 10
+minutes whenever anything is sitting in `Needs_Action/`, and each wake is a real
+`claude -p` session that costs tokens. An empty queue costs nothing — the orchestrator
+does not wake Claude when there is no work — but a busy inbox will keep it busy. To
+pause the loop without unregistering anything:
+
+```powershell
+Disable-ScheduledTask -TaskName "AI Employee Loop"    # and Enable- to resume
+```
+
+The briefing task is once a day and cheap; there is no reason to disable that one.
+
 ## Verify
 
 ```powershell

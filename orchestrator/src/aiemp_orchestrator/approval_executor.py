@@ -37,6 +37,13 @@ CLI_TIMEOUT = 120
 # table, not an oversight. `payment` will never appear (Constitution: DRY_RUN forever).
 MCP_BY_ACTION = {"send_email": "mcp/email"}
 
+# `other` is a contract-legal action (vault-folders.md schema C) meaning "a human
+# decision needs recording, no machine action". S1's request-approval skill emits it
+# for hand-offs like "verify this sign-in yourself". Approving one is a completed
+# decision, so it belongs in Done/ — filing it under Rejected/ would read as "the
+# human declined" in the one folder whose whole meaning is that they did.
+NO_OP_ACTIONS = {"other"}
+
 ACTION_TYPE = "approval_executed"   # distinct from the CLI's own `email_send` line,
 # so the executor's audit entries can never be miscounted as sends against a rate limit.
 
@@ -139,6 +146,24 @@ def _reject(claimed: Path, vault: Path, reason: str, dry_run: bool) -> dict:
     return {"status": "rejected", "file": claimed.name, "reason": reason}
 
 
+def _finish(claimed: Path, vault: Path, fields: dict[str, str], action: str,
+            dry_run: bool) -> Path:
+    """File a handled warrant in `Done/` and log who authorised it.
+
+    `approval_status="approved"`, `approved_by="human"` is the pair that proves HITL
+    happened — it is written here and nowhere else, so the trail cannot claim an
+    authorisation the executor did not actually act on.
+    """
+    plan = _plan_for(vault, fields.get("plan_ref", ""))
+    if plan is not None:
+        _move(plan, vault / "Done")          # a plan travels with the item it serves
+    done = _move(claimed, vault / "Done")
+    audit(ACTION_TYPE, claimed.name, {"action": action, "moved_to": done.name},
+          approval_status="approved", approved_by="human", dry_run=dry_run,
+          result="success", actor="executor")
+    return done
+
+
 def _escalate(claimed: Path, vault: Path, action: str, code: int, output: str,
               dry_run: bool) -> dict:
     """Write a schema-A `system` item so the failure lands in front of a human.
@@ -239,7 +264,7 @@ def scan_once() -> list[dict]:
                 f"not an approval request: type={fields.get('type')!r}", s.dry_run))
             continue
 
-        if action not in MCP_BY_ACTION:
+        if action not in MCP_BY_ACTION and action not in NO_OP_ACTIONS:
             reason = (f"action {action!r} has no MCP package — refusing. Payments "
                       "are DRY_RUN forever and have no executor by design."
                       if action == "payment" else
@@ -259,16 +284,20 @@ def scan_once() -> list[dict]:
                 f"warrant expired or unreadable: expires={expires!r}", s.dry_run))
             continue
 
+        if action in NO_OP_ACTIONS:
+            # Nothing to run: the approval WAS the act. Recorded, filed, no CLI.
+            done = _finish(claimed, vault, fields, action, s.dry_run)
+            results.append({"status": "recorded", "file": done.name,
+                            "action": action})
+            continue
+
         code, output = _run_cli(MCP_BY_ACTION[action], claimed)
 
         if code != EXIT_OK:
             results.append(_escalate(claimed, vault, action, code, output, s.dry_run))
             continue
 
-        plan = _plan_for(vault, fields.get("plan_ref", ""))
-        if plan is not None:
-            _move(plan, vault / "Done")      # a plan travels with the item it serves
-        done = _move(claimed, vault / "Done")
+        done = _finish(claimed, vault, fields, action, s.dry_run)
 
         try:
             result = json.loads(output)
@@ -278,10 +307,6 @@ def scan_once() -> list[dict]:
             # The action succeeded (exit 0 said so); only the report is unreadable.
             # Losing the whole run over unparseable stdout would be the tail wagging.
             result = {"status": "unknown", "raw": output}
-
-        audit(ACTION_TYPE, claimed.name, {"action": action, "moved_to": done.name},
-              approval_status="approved", approved_by="human", dry_run=s.dry_run,
-              result="success", actor="executor")
         results.append(result)
 
     return results

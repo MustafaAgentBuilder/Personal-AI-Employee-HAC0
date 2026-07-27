@@ -122,7 +122,24 @@ def test_watcher_failure_does_not_stop_the_tick(vault, monkeypatch):
     assert result["watchers"] != 0
 
 
-def test_a_broken_watcher_pass_is_audited(vault, monkeypatch):
+def _ticks(vault: Path) -> list[dict]:
+    return [e for e in _log_entries(vault) if e["action_type"] == "tick"]
+
+
+def test_every_tick_leaves_a_heartbeat_even_when_nothing_happened(vault):
+    """"Quiet inbox" and "the schedule stopped firing three days ago" produce the
+    same silence in every other log line. A silence you cannot tell from health is
+    not evidence — and this line is also the only proof a *scheduled* tick ran."""
+    orch.tick()
+
+    entry = _ticks(vault)[-1]
+    assert entry["result"] == "success"
+    assert entry["actor"] == "orchestrator"
+    assert entry["parameters"] == {"watchers_exit": 0, "pending_items": 0,
+                                   "woken": False, "executed": 0}
+
+
+def test_a_broken_watcher_pass_marks_the_tick_failed(vault, monkeypatch):
     """A dead perception layer is silent by nature: no new items looks exactly like
     a quiet inbox. The first live tick ran with the watchers broken and every other
     signal said the tick had succeeded."""
@@ -130,16 +147,21 @@ def test_a_broken_watcher_pass_is_audited(vault, monkeypatch):
 
     orch.tick()
 
-    entry = [e for e in _log_entries(vault) if e["action_type"] == "watchers_run"][-1]
+    entry = _ticks(vault)[-1]
     assert entry["result"] == "failure"
-    assert entry["parameters"]["exit_code"] == 2
+    assert entry["parameters"]["watchers_exit"] == 2
+    assert "2" in entry["error"]
 
 
-def test_a_healthy_watcher_pass_is_not_audited(vault):
-    """Every tick logging "watchers fine" would bury the tick where they were not."""
+def test_a_failed_wake_marks_the_tick_failed(vault, monkeypatch):
+    _item(vault, "EMAIL_a.md")
+    monkeypatch.setattr(orch, "wake_claude", lambda prompt: 124)
+
     orch.tick()
 
-    assert [e for e in _log_entries(vault) if e["action_type"] == "watchers_run"] == []
+    entry = _ticks(vault)[-1]
+    assert entry["result"] == "failure"
+    assert entry["parameters"]["woken"] is True
 
 
 # ── the executor always runs ────────────────────────────────────────────────
