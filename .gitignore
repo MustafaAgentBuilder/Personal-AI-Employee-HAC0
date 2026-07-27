@@ -34,10 +34,20 @@ node_modules/
 cloud/odoo/data/
 cloud/odoo/*.dump
 
-# ── PRIVACY: real email content stays LOCAL, never in the public repo ──
-# Watcher-ingested mail items (senders/subjects/snippets of real mail).
-# TEST_EMAIL_* fixtures are fake and remain committable.
-AI_Employee_Vault/**/EMAIL_*.md
+# ── PRIVACY: fail-CLOSED vault (Constitution Law 4) ────────────────
+# The reasoning loop copies real mail (recipients, subjects, bodies) OUT of
+# EMAIL_* items into Plans/, Pending_Approval/, Logs/. A prefix denylist fails
+# OPEN — a new leaky filename commits by default. So ignore the vault wholesale
+# and re-include ONLY: folder structure, authored demo docs, and explicit
+# TEST_/PLAN_test_ fixtures. Anything the AI generates at runtime stays local.
+# (Platinum vault-sync to the cloud VM needs a PRIVATE remote — S6.)
+AI_Employee_Vault/**
+!AI_Employee_Vault/**/
+!AI_Employee_Vault/**/.gitkeep
+!AI_Employee_Vault/*.md
+!AI_Employee_Vault/Accounting/Current_Month.md
+!AI_Employee_Vault/**/TEST_*.md
+!AI_Employee_Vault/**/PLAN_test_*.md
 
 # ── Obsidian per-machine UI state (vault config IS committed) ───
 AI_Employee_Vault/.obsidian/workspace.json

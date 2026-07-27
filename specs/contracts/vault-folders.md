@@ -182,3 +182,19 @@ gate *looks* present and is bypassable; this closes the bypass.
 
 First agent to move an item from `Needs_Action/` into `In_Progress/<agent>/` owns
 it. Everyone else must skip files under another agent's `In_Progress/`.
+
+## Vault privacy is fail-CLOSED (S0 ruling, 2026-07-27 — closes REQ_S2_privacy_gap_plan_files)
+
+The vault holds real correspondence; the public repo must never. Real mail enters as
+`EMAIL_*` items, but the reasoning loop copies recipients/subjects/bodies OUT into
+`Plans/`, `Pending_Approval/`, and `Logs/` — so a per-prefix denylist fails OPEN.
+`.gitignore` therefore ignores `AI_Employee_Vault/**` and re-includes ONLY: folder
+structure (`.gitkeep`), authored top-level docs, `Accounting/Current_Month.md`, and
+explicit `TEST_*`/`PLAN_test_*` fixtures. **Anything the AI generates at runtime is
+local-only by default.** New file shapes need no `.gitignore` change — they are
+private until someone explicitly allowlists them.
+
+- Judges see the live, populated vault in **Obsidian during the demo**, not in the repo.
+- Residual note for S1: `Dashboard.md` IS committed, so its "Recent Activity" must
+  reference items by **type + count**, never quote a real subject line or address.
+- Platinum vault-sync to the cloud VM requires a **private** remote (S6).
