@@ -18,7 +18,11 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from vaultio.core import audit
+# One parser for both doors. The orchestrator validates a warrant with this function
+# and this CLI executes with the same one, so there is no file the executor accepts
+# and the CLI then refuses — that divergence is what made a BOM void a signed warrant
+# (REQ_S4_vaultio_shared_helpers, ratified 2026-07-27).
+from vaultio.core import audit, parse_frontmatter
 
 from . import actions
 
@@ -26,29 +30,6 @@ ACTION = "send_email"
 REQUIRED = ("to", "subject")
 
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
-
-
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Minimal schema-C reader: `key: value` lines between the first two `---`.
-
-    Deliberately not a YAML parser — schema C is a flat string map, and pulling in
-    a YAML engine to read it would mean a full parser (anchors, tags, type coercion)
-    deciding what a *warrant* says. Fewer moving parts on the authorisation path.
-    """
-    lines = text.splitlines()
-    if not lines or lines[0].strip() != "---":
-        return {}, text
-    fields: dict[str, str] = {}
-    for i, line in enumerate(lines[1:], start=1):
-        if line.strip() == "---":
-            return fields, "\n".join(lines[i + 1:]).strip()
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, sep, value = stripped.partition(":")
-        if sep:
-            fields[key.strip()] = value.strip().strip("'\"")
-    return {}, text          # unterminated frontmatter: treat as no warrant
 
 
 def _refused(reason: str, target: str) -> tuple[int, dict]:

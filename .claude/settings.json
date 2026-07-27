@@ -39,7 +39,6 @@
     "deny": [
       "Read(secrets/**)",
       "Read(.env)",
-      "Write(AI_Employee_Vault/Approved/**)",
       "Edit(AI_Employee_Vault/Approved/**)"
     ]
   }

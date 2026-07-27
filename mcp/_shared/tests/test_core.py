@@ -1,13 +1,25 @@
 import json
 from pathlib import Path
 
+import vaultio.core
 from vaultio.core import (
     atomic_write,
     audit,
     count_recent_actions,
     env,
+    local_now,
+    parse_frontmatter,
     repo_root,
 )
+
+WARRANT = """---
+type: approval_request
+action: send_email
+to: client@example.com
+---
+
+Body text that becomes the email body.
+"""
 
 
 def test_repo_root_has_constitution():
@@ -91,3 +103,33 @@ def test_failed_and_refused_actions_do_not_consume_quota(tmp_path: Path, monkeyp
     audit("email_send", "x@example.com", dry_run=False, result="failure",
           error="gmail 503")
     assert count_recent_actions("email_send", 3600) == 0
+
+
+def test_parse_frontmatter_splits_fields_from_body():
+    fields, body = parse_frontmatter(WARRANT)
+    assert fields["type"] == "approval_request"
+    assert fields["to"] == "client@example.com"
+    assert body == "Body text that becomes the email body."
+
+
+def test_a_byte_order_mark_does_not_void_the_warrant():
+    """Carried from orchestrator/tests (REQ_S4_vaultio_shared_helpers §1b). Found
+    live, not imagined: the first end-to-end run rejected a valid warrant for
+    `type=None` because the file began with U+FEFF, so `---` != `---`. Windows
+    editors and PowerShell 5.1's `-Encoding utf8` both write that BOM. Fail-closed,
+    but for a reason no human would ever guess from the rejection message."""
+    fields, body = parse_frontmatter("\ufeff" + WARRANT)
+    assert fields["type"] == "approval_request"
+    assert body == "Body text that becomes the email body."
+
+
+def test_unterminated_frontmatter_is_not_a_warrant():
+    """Half a warrant is not a mandate: no closing `---` means no fields at all,
+    so a truncated file cannot authorise the fields it happens to contain."""
+    fields, _ = parse_frontmatter("---\ntype: approval_request\nto: x@example.com\n")
+    assert fields == {}
+
+
+def test_local_now_keeps_its_private_alias():
+    """S4 imports `_local_now` until it switches; the alias is the promise."""
+    assert vaultio.core._local_now is local_now

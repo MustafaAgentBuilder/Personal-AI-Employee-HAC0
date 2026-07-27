@@ -73,7 +73,40 @@ def atomic_write(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def _local_now() -> datetime:
+def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
+    """Minimal schema-C reader: `key: value` lines between the first two `---`.
+
+    Deliberately not a YAML parser — schema C is a flat string map, and pulling in
+    a YAML engine to read it would mean a full parser (anchors, tags, type coercion)
+    deciding what a *warrant* says. Fewer moving parts on the authorisation path.
+
+    Lives here rather than in one package because a warrant is parsed twice on the
+    way to a send — once by the orchestrator validating it, once by the MCP CLI
+    executing it. Two copies drift, and drift between those two readers means a file
+    one door accepts and the other refuses. That is a security bug, not duplication.
+
+    The BOM strip is not cosmetic. Windows editors and PowerShell 5.1's
+    `-Encoding utf8` prefix U+FEFF, which makes the opening `---` not equal `---`,
+    which makes a good warrant parse as "no frontmatter at all". Found live by S4:
+    a human-approved send was rejected for `type=None`.
+    """
+    lines = text.lstrip("\ufeff").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, text
+    fields: dict[str, str] = {}
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            return fields, "\n".join(lines[i + 1:]).strip()
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        key, sep, value = stripped.partition(":")
+        if sep:
+            fields[key.strip()] = value.strip().strip("'\"")
+    return {}, text          # unterminated frontmatter: treat as no warrant
+
+
+def local_now() -> datetime:
     """Now in the configured TZ — governs user-facing dates only (env-vars.md).
 
     Windows ships no IANA tz database, so ZoneInfo("Asia/Karachi") raises unless
@@ -98,10 +131,13 @@ def _local_now() -> datetime:
         return datetime.now(UTC)
 
 
+_local_now = local_now   # pre-v1.6.0 name; S4 imports it. Drop after Wave 2 closes.
+
+
 def _today_log() -> Path:
     log_dir = vault_path() / "Logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    return log_dir / f"{_local_now().date().isoformat()}.json"
+    return log_dir / f"{local_now().date().isoformat()}.json"
 
 
 def audit(action_type: str, target: str, parameters: dict | None = None, *,

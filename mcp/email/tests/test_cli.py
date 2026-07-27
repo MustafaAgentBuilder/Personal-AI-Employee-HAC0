@@ -63,6 +63,20 @@ def test_dry_run_warrant_is_exit_zero(vault, tmp_path, capsys):
     assert result["status"] == "dry_run"
 
 
+def test_bom_prefixed_warrant_still_executes(vault, tmp_path, capsys, monkeypatch):
+    """The seam, not the parser: `test_a_byte_order_mark_does_not_void_the_warrant`
+    in mcp/_shared covers the function, but only this catches cli.py drifting back
+    to a private BOM-blind copy — which is the exact shape of the live bug, an
+    executor that accepted a file this door then refused with `type=None`."""
+    monkeypatch.setenv("DRY_RUN", "false")
+    monkeypatch.setattr(actions, "_gmail_send", lambda raw: {"id": "msg-bom"})
+
+    code, result = _run(_warrant(tmp_path, "\ufeff" + APPROVAL), capsys)
+
+    assert code == 0
+    assert result["status"] == "sent"
+
+
 def test_expired_warrant_is_refused(vault, tmp_path, capsys, monkeypatch):
     monkeypatch.setenv("DRY_RUN", "false")
     monkeypatch.setattr(actions, "_gmail_send",
